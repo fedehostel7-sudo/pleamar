@@ -1,0 +1,18 @@
+{
+  "name": "pleamar",
+  "version": "1.0.0",
+  "description": "Three cut sculptures by the sea. Turn them until the cuts meet.",
+  "license": "MIT",
+  "author": "Federico Rodríguez Páez (https://federicorodriguezpaez.com)",
+  "homepage": "https://fedehostel7-sudo.github.io/pleamar/",
+  "repository": "github:fedehostel7-sudo/pleamar",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "build": "node tools/aula.mjs",
+    "test": "node --test tests/pleamar.test.mjs",
+    "test:browser": "node tests/browser.cjs"
+  }
+}

@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="es">
+<!-- Built by tools/aula.mjs from tools/aula.html, index.html and taller.html. Change those, not this file -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; frame-src 'self' about:; base-uri 'none'; form-action 'none'">
+<title>Del metal al cuadro · Aula Montepilatus</title>
+<meta name="description" content="Una clase de 30 minutos en parejas: girar una escultura, pintar primero el hueco y comparar. / A 30-minute class in pairs. / Uma aula de 30 minutos em duplas.">
+<link rel="canonical" href="https://fedehostel7-sudo.github.io/pleamar/aula/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23132d35'/%3E%3Cpath d='M16 6a10 10 0 0 1 9 14' fill='none' stroke='%23e17c48' stroke-width='5'/%3E%3Cpath d='M22 24A10 10 0 1 1 12 7' fill='none' stroke='%23d1d7d3' stroke-width='5'/%3E%3C/svg%3E">
+<style>:root{--ink:#153338;--rust:#853a22;--ivory:#faf8ef;--edge:#14313740;--finger:44px;--sea:#225561}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.48 -apple-system,"Segoe UI",Arial,sans-serif;background:var(--ivory)}
+button,a,input,summary,label{cursor:pointer;touch-action:manipulation;color:inherit}
+button,.btn{padding:9px 15px;min-height:var(--finger);font:600 15px/1.2 -apple-system,"Segoe UI",Arial,sans-serif;background:transparent;border:1px solid var(--edge);border-radius:5px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{background:#122f3611}
+:focus-visible{outline:3px solid #aa4723;outline-offset:2px}
+button:disabled{opacity:.54;cursor:default}
+.pri{background:var(--ink);color:#fcf7ef;border-color:transparent}.pri:hover{background:var(--sea)}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#studio{height:100vh;height:100dvh;min-height:450px;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{display:flex;align-items:center;gap:19px;padding:calc(env(safe-area-inset-top) + 9px) clamp(12px,3vw,48px) 9px;border-bottom:1px solid var(--edge)}
+#identity,#actions,dialog footer{display:flex;align-items:center;gap:10px}
+#identity{color:var(--rust)}
+#brand,.kicker{text-transform:uppercase;font-size:12px;letter-spacing:.16em;font-weight:750}
+#step{font:italic 23px Georgia,serif;letter-spacing:-.025em;border-left:1px solid var(--edge);padding-left:18px}
+#help{border:0;text-decoration:underline;text-underline-offset:4px}
+#actions{margin-left:auto;flex-wrap:wrap}
+#take span{font-size:18px;margin-left:8px}
+main{position:relative;flex:1}
+iframe,#simple{position:absolute;inset:0;border:0;width:100%;height:100%}
+.off{visibility:hidden;pointer-events:none}
+#simple{display:flex;flex-direction:column;background:#e7e3d7;overflow:auto}
+#paintzone{position:relative;flex:1;min-height:168px;display:grid;place-items:center;margin:0 12px 14px}
+#paper{display:block;touch-action:none;box-shadow:0 2px 18px #393c3926;background:#fdfbf5;cursor:crosshair;position:absolute}
+#ref{position:absolute;max-width:min(23vw,240px);max-height:33%;right:0;top:0;box-shadow:0 2px 10px #0003;border:3px solid var(--ivory);pointer-events:none}
+#cursor{position:absolute;transform:translate(-50%,-50%);border:2px solid white;outline:2px solid var(--ink);border-radius:50%;pointer-events:none}
+#tools,#tools label,.group,#brush,#palette{display:flex;align-items:center;justify-content:center}
+#tools{gap:6px 22px;flex-wrap:wrap;padding:11px 6px calc(11px + env(safe-area-inset-bottom));background:var(--ivory);border-top:1px solid var(--edge)}
+#tools label,#prefer label{gap:5px;font-size:14px;font-weight:520;min-height:var(--finger)}
+.group,#brush{gap:8px}
+#palette button{border:0;padding:0;border-radius:50%;width:38px}
+#palette button::after{content:"";width:25px;height:25px;border:1px solid #20232033;border-radius:50%;background:var(--pigment)}
+#palette [aria-pressed=true]::after{outline:2px solid var(--ink);outline-offset:2px}
+#palette button:hover{background:none}
+input{accent-color:var(--rust);margin:0}
+input[type=range]{width:94px;min-height:38px}
+input[type=color]{width:40px;height:38px;border:1px solid var(--edge);padding:2px 4px;background:var(--ivory);border-radius:4px}
+input[type=checkbox]{width:18px;height:18px}
+#note{font-size:14px;text-align:center;margin:10px auto;padding:0 12px}
+dialog{padding:clamp(18px,4vw,39px);width:min(94vw,660px);max-height:92vh;max-height:92dvh;background:var(--ivory);color:var(--ink);border:0;box-shadow:0 16px 60px #07131940;overscroll-behavior:contain}
+dialog::backdrop{background:#0b1f29ac}
+h1,h2{margin:0;font:normal clamp(32px,4vw,51px)/1.03 Georgia,serif;letter-spacing:-.04em;text-wrap:balance;outline:none!important}
+h2{font-size:32px}.kicker{color:var(--rust);margin:0 0 14px}
+ol{padding:0;list-style:none}li{margin-bottom:.7em}li b{display:block;color:var(--rust)}
+#guide a{color:var(--rust);text-underline-offset:3px;display:inline-block;padding:9px 0}#langs{margin:4px 0 0}#langs a[aria-current]{color:var(--ink);font-weight:650;text-decoration:none}
+details{border-top:1px solid var(--edge);padding:9px 0}
+summary{font-weight:580;padding:4px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+dialog footer{margin-top:16px;flex-wrap:wrap}
+#out{width:min(96vw,960px);text-align:center;padding:19px}
+#out footer{justify-content:center}
+#preview{display:block;max-width:100%;width:auto;max-height:56vh;max-height:56dvh;margin:14px auto;object-fit:contain;box-shadow:0 2px 16px #13202324}
+#sizeOut{font-size:14px;margin-bottom:0}
+#status{position:fixed;top:calc(71px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;width:max-content;padding:10px 17px;background:var(--ink);border-radius:5px;color:white;box-shadow:0 4px 20px #0002;pointer-events:none;z-index:10;font-size:14px}
+#status:empty{display:none}
+@media(max-width:850px){#step{display:none}#tools{column-gap:15px}}
+@media(max-width:640px){
+ #brand{display:none}header{gap:7px;padding:calc(6px + env(safe-area-inset-top)) 9px 6px}
+ #actions{gap:6px}button,.btn{padding:7px 10px;font-size:14px}
+ #tools{padding-top:4px;padding-bottom:calc(5px + env(safe-area-inset-bottom));gap:0 12px}
+ #tools label,#tools button{font-size:13px}#tools button{padding:6px 9px}
+ #brush{flex-wrap:wrap;gap:0 7px}#palette button{width:32px}
+ #palette button::after{width:21px;height:21px}
+ #custom{font-size:0!important;gap:0!important}input[type=range]{width:70px}
+ #note{font-size:12px;margin:6px auto}#paintzone{margin:0 7px 7px}
+}
+@media(max-width:405px){#actions{gap:3px}button,.btn{font-size:13px;padding:7px}#palette button{width:29px}#identity svg{width:28px}}
+@media(max-width:366px){#identity{display:none}#actions{justify-content:space-between;flex:1}#palette button{width:28px}input[type=range]{width:52px}#brush{gap:4px}#tools label{font-size:12px}}
+@media(orientation:landscape) and (max-height:490px){
+ :root{--finger:38px}#studio{min-height:336px}#step{display:none}header{padding:3px 10px}
+ #note{font-size:12px;margin:4px auto}#tools{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom));gap:0 10px}
+ #tools label,#tools button{font-size:12px}#tools button{padding:5px}#palette button{width:30px}
+ #palette button::after{width:21px;height:21px}#brush,.group{gap:4px}
+ #custom{font-size:0!important;gap:0!important}input[type=range]{width:64px}
+ #paintzone{margin-bottom:6px;min-height:144px}
+}
+#tools #palette button{padding:0}
+/* Keep the class title next to the name on a portrait phone. */
+@media(orientation:portrait) and (max-width:850px){
+ header{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;padding:calc(7px + env(safe-area-inset-top)) 12px 6px}
+ #identity{display:flex;gap:6px}
+ #identity svg{width:19px;height:19px}
+ #brand{display:block;font-size:clamp(11px,3.05vw,13px);letter-spacing:.105em}
+ #step{display:block;border:0;padding:0;font-size:clamp(16px,4.6vw,20px);line-height:1.18}
+ #step::before{content:"·";font-weight:bold;font-style:normal;padding-right:8px;color:var(--rust)}
+ #actions{flex:1 0 100%;max-width:420px;margin:0;justify-content:space-between}
+ #status{top:calc(92px + env(safe-area-inset-top))}
+}
+@media(orientation:portrait) and (max-height:550px){
+ header{padding:calc(4px + env(safe-area-inset-top)) 9px 4px;row-gap:2px}
+ #note{margin:3px auto}
+}
+
+@media (orientation:landscape) and (max-height:350px){
+ #studio{min-height:0}
+ #identity,#step{display:none}
+ #actions{width:100%;justify-content:space-between}
+ #tools{gap:0 4px}
+ #paintzone{min-height:102px;margin-bottom:3px}
+ #note{margin:2px auto;line-height:1.25}
+ #tools .group{gap:4px}
+ #brush{gap:3px}
+}
+/* Keep temporary guidance clear of the floating reference at upper right. */
+@media(max-width:990px){
+ body:has(#paint:not(.off)) #status{left:10px;transform:none;max-width:min(50vw,260px);padding:8px 10px;line-height:1.3;font-size:13px;top:calc(159px + env(safe-area-inset-top))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body:has(#paint:not(.off)) #status{top:calc(63px + env(safe-area-inset-top));max-width:40vw}
+}
+</style>
+</head>
+<body>
+<noscript>Abrí este archivo en un navegador con JavaScript para usar el taller. / This class needs JavaScript. / Esta aula precisa de JavaScript.</noscript>
+<div id="studio">
+<header>
+<div id="identity"><svg viewBox="0 0 38 38" width="35" height="35" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 6v26h13V6zM22 6v26h13V6zM3 24l13-12M22 26l13-12"/></svg><span id="brand">Montepilatus</span></div>
+<span id="step" data-t="title">Del metal al cuadro</span>
+<nav id="actions" aria-label="Acciones de la clase" data-aria-label="aActions">
+<button id="help" aria-haspopup="dialog" data-t="guide">Guía</button>
+<button id="back" hidden data-t="back">Volver al juego</button>
+<button class="pri" id="take" disabled>Pintar esta vista <span aria-hidden="true">→</span></button>
+<button class="pri" id="pair" aria-haspopup="dialog" hidden data-t="pair">Ver díptico</button>
+</nav>
+</header>
+<main>
+<iframe title="Pleamar · Girá las esculturas" data-title="aGame" id="game" sandbox="allow-scripts allow-downloads"></iframe>
+<iframe title="Taller · Óleo y pastel" data-title="aPaint" class="off" inert id="paint" sandbox="allow-scripts allow-downloads"></iframe>
+<section id="simple" hidden aria-label="Taller de trazo simple" data-aria-label="aSimple">
+<p id="note" data-t="note"><b>Trazo simple</b> · El calco no sale en la pintura. Descargala antes de cerrar.</p>
+<div id="paintzone">
+<canvas id="paper" width="1500" height="1000" tabindex="0" role="application" aria-label="Hoja de dibujo" data-aria-label="aSheet" aria-describedby="keys"></canvas>
+<span id="cursor" hidden aria-hidden="true"></span>
+<img id="ref" hidden alt="Vista elegida" data-alt="aView">
+<span id="keys" class="sr" data-t="keys">Dibujá con el dedo o el mouse. Con teclado, las flechas mueven el puntero. Usá Espacio para empezar y terminar un trazo. Con Mayús movés más despacio.</span>
+</div>
+<div id="tools" role="group" aria-label="Herramientas de dibujo" data-aria-label="aTools">
+<div id="brush">
+<div id="palette" role="group" aria-label="Tintas" data-aria-label="aInks">
+<button aria-label="Óxido" data-aria-label="i1" data-ink="#a24624"></button>
+<button aria-label="Azul del mar" data-aria-label="i2" data-ink="#174752"></button>
+<button aria-label="Ocre" data-aria-label="i3" data-ink="#be8337"></button>
+<button aria-label="Carbón" data-aria-label="i4" data-ink="#272723"></button>
+<button aria-label="Papel" data-aria-label="i5" data-ink="#fdfbf5"></button>
+</div>
+<label id="custom"><span data-t="ink">Tinta</span> <input id="ink" type="color" value="#a24624"></label>
+<label><span data-t="width">Grosor</span> <input id="size" type="range" min="2" max="96" value="20"></label>
+</div>
+<div class="group"><label><input type="checkbox" checked id="trace"> <span data-t="trace">Calcar</span></label>
+<label><input type="checkbox" id="showRef"> <span data-t="model">Modelo</span></label></div>
+<div class="group"><button id="undo" data-t="undo">Deshacer</button><button id="redo" data-t="redo">Rehacer</button><button id="blank" data-t="blank">Hoja nueva</button></div>
+</div>
+</section>
+</main>
+</div>
+<dialog id="guide" aria-labelledby="titulo">
+<p class="kicker">Montepilatus · La Barra, Uruguay</p><h1 id="titulo" tabindex="-1" data-t="title">Del metal al cuadro</h1>
+<p id="langs" lang="mul"><a href="?lang=es" lang="es" hreflang="es">Español</a> · <a href="?lang=en" lang="en" hreflang="en">English</a> · <a href="?lang=pt" lang="pt" hreflang="pt">Português</a></p>
+<p data-t="ask">¿Qué forma tiene el aire entre dos piezas de metal? Buscá un ángulo en el que ese hueco te llame la atención.</p>
+<ol>
+<li data-t="s1"><b>Girá la pieza · 5 min</b> Arrastrá o usá las flechas en Pleamar. Si unís los cortes, podés pasar a la siguiente obra. También podés pintar un ángulo imperfecto.</li>
+<li data-t="s2"><b>Pintá el vacío · 20 min</b> Elegí «Pintar esta vista» o «Pintar con trazo simple». Seguí una curva con la mirada. Pintá primero el espacio que deja y después el metal que lo rodea. En óleo o pastel, tocá el modelo para ampliarlo. «Menú» permite volver a mostrarlo y calcar.</li>
+<li data-t="s3"><b>Compará · 5 min</b> Abrí «Ver díptico» y fijate dónde parece pesar más el metal. Descargá la lámina y la pintura que quieras conservar.</li>
+</ol>
+<p data-t="keep">Volver al juego conserva la pintura. Al elegir otro ángulo solo cambia el modelo. Si cerrás o recargás se pierde el trabajo sin descargar.</p>
+<p><a id="sheet" href="guia.pdf" target="_blank" rel="noopener" data-t="sheet">Guía para docentes, dos páginas para imprimir (PDF)</a></p>
+<details><summary data-t="simpleT">Trazo simple y controles de teclado</summary>
+<p data-t="simpleP">Sin WebGL compatible, podés dibujar con tintas planas. Usá «Calcar» para ver la guía o «Modelo» para tenerla al lado. Con la hoja enfocada, mové el puntero con las flechas. La barra espaciadora empieza y termina un trazo. Mayús afina el movimiento.</p>
+<p id="prefer"><label><input type="checkbox" id="lite"> <span data-t="lite">Usar trazo simple desde el inicio</span></label></p>
+</details>
+<details><summary data-t="aboutT">Autoría y privacidad</summary>
+<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.3.0 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
+<p data-t="private">Las imágenes quedan en la memoria de esta pestaña. Si se interrumpe el motor gráfico, se intenta recuperar la última copia disponible en trazo simple. Los últimos trazos pueden perderse. Solo las descargas se guardan como archivos.</p>
+<pre>MIT License
+
+Copyright (c) 2026 Federico Rodríguez Páez (https://federicorodriguezpaez.com)
+Copyright (c) 2017 David Li (http://david.li)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+<footer><button class="pri" id="dismiss" data-t="dismiss">Volver a la obra</button></footer>
+</dialog>
+<dialog id="out" aria-labelledby="saved">
+<h2 id="saved" tabindex="-1" data-t="saved">Tu díptico</h2>
+<img id="preview" alt="Tu ángulo de Pleamar a la izquierda y tu pintura a la derecha" data-alt="aPair">
+<footer><a class="pri btn" id="down" download="Montepilatus-Diptico.png" data-t="download">Descargar PNG</a><a id="art" class="btn" download="Mi-pintura.png" data-t="only">Solo la pintura</a><button id="return" data-t="more">Seguir pintando</button></footer>
+<p id="sizeOut" data-t="size">2400 × 1500 px. En el teléfono también podés mantener apretada la lámina.</p>
+</dialog>
+<div role="status" aria-live="polite" id="status"></div>
+<script type="text/plain" id="srcGame">{{GAME}}</script>
+<script type="text/plain" id="srcTaller">{{TALLER}}</script>
+<script>
+'use strict';
+// Keep the guide separate from the pigment. Only the pigment is encoded.
+function trazo(el, say) {
+    const paper = el('paper'), W = paper.width, H = paper.height, ctx = paper.getContext('2d');
+    const layers = () => Object.assign(document.createElement('canvas'), {width:W, height:H});
+    const base = layers(), baseCtx = base.getContext('2d');
+    let userRef, baseUsed = false, undo = [], redo = [], active, size = 0, model;
+    const cursor = {x:750, y:500};
+    const paintLine = (c, line, i) => {
+        const a = line.points[Math.max(0,i-1)], b = line.points[i];
+        c.lineCap = c.lineJoin = 'round';
+        c.lineWidth = line.width;
+        c.strokeStyle = c.fillStyle = line.ink;
+        c.beginPath();
+        if (i === 0) {
+            c.arc(b.x,b.y,line.width/2,0,Math.PI*2);
+            c.fill();
+        } else {
+            c.moveTo(a.x,a.y);
+            c.lineTo(b.x,b.y);
+            c.stroke();
+        }
+    };
+    function draw(c, line) {
+        line.points.forEach((p,i) => paintLine(c, line, i));
+    }
+    function hasInk() { return undo.length ? !!undo.at(-1) : baseUsed; }
+    function buttons() {
+        el('undo').disabled = !undo.length;
+        el('redo').disabled = !redo.length;
+        el('blank').disabled = !hasInk();
+    }
+    function render(c, guide) {
+        c.fillStyle = '#fdfbf5';
+        c.fillRect(0,0,W,H);
+        const start = undo.lastIndexOf(null) + 1;
+        if (!start && baseUsed) c.drawImage(base,0,0);
+        if (guide && el('trace').checked && model) {
+            c.globalAlpha = .30;
+            c.drawImage(model,0,0,W,H);
+            c.globalAlpha = 1;
+        }
+        for (let i=start; i<undo.length; i++) draw(c, undo[i]);
+        if (active) draw(c, active);
+    }
+    function refresh() { render(ctx, true); buttons(); }
+    function add(line) {
+        undo.push(line);
+        size += line?.points.length || 0;
+        redo = [];
+        // Flatten the oldest revision to avoid an unbounded stack of canvases.
+        while (undo.length > 300 || size > 90000) {
+            const old = undo.shift();
+            if (old) {
+                size -= old.points.length;
+                draw(baseCtx,old);
+                baseUsed = true;
+            } else {
+                baseCtx.clearRect(0,0,W,H);
+                baseUsed = false;
+            }
+        }
+        buttons();
+    }
+    function begin(id) { active = { id, points:[], ink:el('ink').value, width:+el('size').value }; }
+    function append(x,y) {
+        const last = active.points.at(-1);
+        if (last && last.x===x && last.y===y) return;
+        active.points.push({x,y});
+        paintLine(ctx,active,active.points.length-1);
+        if (active.points.length === 10000) {
+            const line = active;
+            add(line);
+            active = {...line, points:[{x,y}]};
+        }
+    }
+    function track(e) {
+        if (active?.id !== e.pointerId) return;
+        const b = paper.getBoundingClientRect();
+        if (!b.width || !b.height) return;
+        append((e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height);
+    }
+    function finish() {
+        if (active?.points.length) add(active);
+        active = null;
+    }
+    paper.onpointerdown = e => {
+        if (active || e.button!==0 || !e.isPrimary) return;
+        el('cursor').hidden = true;
+        try { paper.setPointerCapture(e.pointerId); } catch { return; }
+        begin(e.pointerId);
+        track(e);
+    };
+    paper.onpointermove = track;
+    paper.onpointerup = paper.onpointercancel = paper.onlostpointercapture = e => {
+        if (active?.id !== e.pointerId) return;
+        if (e.type === 'pointerup') track(e);
+        finish();
+    };
+    function position() {
+        const zone = el('paintzone').getBoundingClientRect(), rect = paper.getBoundingClientRect();
+        const px = Math.max(7,+el('size').value * rect.width / W) + 'px';
+        Object.assign(el('cursor').style, {
+            left: (rect.left-zone.left+cursor.x*rect.width/W)+'px',
+            top: (rect.top-zone.top+cursor.y*rect.height/H)+'px',
+            width:px,height:px,background:el('ink').value
+        });
+    }
+    function layout() {
+        const b = el('paintzone').getBoundingClientRect();
+        const w = Math.min(b.width,b.height*1.5);
+        paper.style.width=w+'px';paper.style.height=w/1.5+'px';
+        // If a reference fits above or beside the paper, avoid covering it.
+        const freeH = b.height-w/1.5, freeW = b.width-w;
+        const top = freeH > 140, side = freeW > 265;
+        const ref = el('ref');
+        ref.hidden = !(userRef ?? (top || side));
+        el('showRef').checked = !ref.hidden;
+        const refW = Math.min(b.width*.76, (freeH-42)*1.5, 325);
+        const split = top && !ref.hidden;
+        const separation = split ? (refW/1.5+18)/2 : 0;
+        paper.style.top = (freeH/2+separation)+'px';
+        ref.style.maxWidth = top ? refW+'px' : side ? (freeW/2 - 15)+'px' : '';
+        ref.style.maxHeight = top ? 'none' : '';
+        ref.style.top = split ? (freeH/2-separation)+'px' : '';
+        ref.style.right = split ? (b.width-refW)/2+'px' : '';
+        position();
+    }
+    new ResizeObserver(layout).observe(el('paintzone'));
+    paper.onkeydown = e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || (active && active.id!=='key')) return;
+        const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+        if (!delta && e.key!==' ') return;
+        e.preventDefault();
+        el('cursor').hidden=false;
+        if (delta) {
+            const step = e.shiftKey ? 4 : 26;
+            cursor.x = Math.max(0,Math.min(W,cursor.x+delta[0]*step));
+            cursor.y = Math.max(0,Math.min(H,cursor.y+delta[1]*step));
+        } else if (!e.repeat) {
+            if (active) { finish(); say(t.penUp); }
+            else { begin('key'); say(t.penDown); }
+        }
+        if (active) append(cursor.x,cursor.y);
+        position();
+    };
+    paper.onblur = () => { el('cursor').hidden=true; if (active?.id==='key') finish(); };
+    window.addEventListener('blur',finish);
+    el('undo').onclick = () => {
+        if (active || !undo.length) return;
+        const line = undo.pop();
+        size -= line?.points.length || 0;
+        redo.push(line);
+        refresh();
+    };
+    el('redo').onclick = () => {
+        if (active || !redo.length) return;
+        const line = redo.pop();
+        size += line?.points.length || 0;
+        undo.push(line);
+        refresh();
+    };
+    el('blank').onclick = () => {
+        if (active || !hasInk()) return;
+        add(null);
+        refresh();
+        say(t.undoBack);
+    };
+    el('trace').onchange = refresh;
+    el('showRef').onchange = () => { userRef = el('showRef').checked; layout(); };
+    const palette = document.querySelectorAll('[data-ink]');
+    function syncInk() {
+        for (const button of palette) button.setAttribute('aria-pressed', String(button.dataset.ink === el('ink').value));
+        position();
+    }
+    for (const button of palette) {
+        button.style.setProperty('--pigment',button.dataset.ink);
+        button.onclick = () => { el('ink').value = button.dataset.ink; syncInk(); };
+    }
+    el('ink').oninput = syncInk;
+    syncInk();
+    return {
+        setModel(img) {
+            model = img;
+            el('ref').src = img.src;
+            el('ref').alt = img.alt;
+            layout();refresh();
+        },
+        recover(img) {
+            baseCtx.drawImage(img,0,0,W,H);
+            baseUsed = true;
+            el('trace').checked = false;
+            refresh();
+        },
+        finish,
+        async export() {
+            finish();
+            if (!hasInk()) throw Error(t.eStroke);
+            const out = layers();
+            render(out.getContext('2d'),false);
+            return png(out);
+        }
+    };
+}
+
+const el = id => document.getElementById(id);
+{{WORDS}}
+const game = el('game'), paint = el('paint');
+const decode = id => new TextDecoder().decode(Uint8Array.from(atob(el(id).textContent), s => s.charCodeAt(0)));
+const isPNG = value => value instanceof Blob && value.size > 0 && value.type === 'image/png';
+let mode = 'play', engine = 'idle', loading, checkpoint, simple;
+let model, source, serial = 0, inflight, timer, working = false;
+const lite = el('lite');
+
+function say(text) {
+    clearTimeout(timer);
+    el('status').textContent = text;
+    timer = setTimeout(() => el('status').textContent = '',4800);
+}
+function label() {
+    el('take').firstChild.nodeValue = (engine === 'simple' || lite.checked) ? t.takeSimple : t.take;
+}
+lite.checked = location.hash === '#trazo' || new URLSearchParams(location.search).get('modo') === 'trazo';
+lite.onchange = label;
+label();
+
+function imageOf(blob) {
+    const url = URL.createObjectURL(blob);
+    return new Promise((resolve,reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(Error(t.eRead));
+        };
+        img.src = url;
+    });
+}
+function png(canvas) {
+    return new Promise((resolve,reject) => {
+        canvas.toBlob(blob => isPNG(blob) ? resolve(blob) : reject(Error(t.ePNG)), 'image/png');
+    });
+}
+function lock(value) {
+    working = value;
+    el('take').disabled = value;
+    el('pair').disabled = el('back').disabled = value;
+    el('help').disabled = value;
+    document.querySelector('main').setAttribute('aria-busy',String(value));
+}
+function where(target) {
+    mode = target;
+    const play = mode === 'play';
+    for (const [frame,visible] of [[game,play],[paint,mode==='paint']]) {
+        frame.classList.toggle('off',!visible);
+        frame.inert = !visible;
+    }
+    el('simple').hidden = mode !== 'simple';
+    el('pair').hidden = el('back').hidden = play;
+    el('take').hidden = !play;
+    el('step').textContent = play ? t.title : model.alt + ' · Taller';
+    if (mode === 'simple') {
+        simple ||= trazo(el,say);
+        simple.setModel(model);
+    }
+    say('');
+    const focus = play ? 'take' : 'back';
+    requestAnimationFrame(() => el(focus).focus({preventScroll:true}));
+}
+function call(frame,clase,expected) {
+    return new Promise((resolve,reject) => {
+        const id = ++serial;
+        const timeout = setTimeout(() => {
+            if (inflight?.id !== id) return;
+            inflight = null;
+            reject(Error(t.eSlow));
+        },18000);
+        inflight = {frame,id,expected,resolve,reject,timeout};
+        frame.contentWindow.postMessage({clase,id},'*');
+    });
+}
+function reference() {
+    paint.contentWindow.postMessage({clase:'referencia',imagen:source,titulo:model.alt},'*');
+}
+function autoEngine() {
+    if (engine === 'simple' || lite.checked) return 'simple';
+    if (engine === 'paint') return 'paint';
+    return new Promise(resolve => {
+        const timeout = setTimeout(() => loading?.('simple'),16000);
+        loading = result => { clearTimeout(timeout); loading = null; resolve(result); };
+        say(t.loading);
+        paint.srcdoc = decode('srcTaller').replaceAll('__LANG__', lang);
+    });
+}
+async function choose() {
+    const d = await call(game,'tomar','modelo');
+    if (!isPNG(d.imagen)) throw Error(t.eCopy);
+    const next = await imageOf(d.imagen);
+    next.alt = d.titulo;
+    if (model) URL.revokeObjectURL(model.src);
+    source = d.imagen;
+    model = next;
+    el('prefer').hidden = el('langs').hidden = true;
+    const previous = engine;
+    engine = await autoEngine();
+    if (engine === 'simple') {
+        if (paint.hasAttribute('srcdoc')) paint.removeAttribute('srcdoc');
+        label();
+    } else reference();
+    where(engine);
+    if (previous !== 'idle') say(t.newModel);
+    else if (engine === 'paint') say(t.tip);
+}
+async function lost() {
+    if (engine !== 'paint') return;
+    if (inflight?.frame === paint) {
+        const old = inflight;
+        clearTimeout(old.timeout); inflight = null;
+        old.reject(Error(t.stopped));
+    }
+    engine = 'simple';
+    label();
+    paint.removeAttribute('srcdoc');
+    simple ||= trazo(el,say);
+    if (mode === 'paint') where('simple');
+    let recovered = false;
+    if (checkpoint) {
+        try {
+            const previous = await imageOf(checkpoint);
+            simple.recover(previous);
+            URL.revokeObjectURL(previous.src);
+            recovered = true;
+        } catch { /* communicate which state was available */ }
+        checkpoint = null;
+    }
+    const notice = recovered
+        ? t.recovered
+        : t.noCopy;
+    el('note').textContent = notice;
+    say(notice);
+}
+window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (e.source === game.contentWindow) {
+        if (d.clase === 'lista') { el('take').disabled = false; return; }
+    } else if (e.source === paint.contentWindow) {
+        if (d.clase === 'taller') { loading?.('paint'); return; }
+        if (d.clase === 'simple') { loading?.('simple'); return; }
+        if (d.clase === 'perdido') {
+            if (loading) loading('simple');
+            else lost();
+            return;
+        }
+        if (d.clase === 'respaldo') {
+            if (engine === 'paint' && (d.imagen === null || isPNG(d.imagen))) checkpoint = d.imagen;
+            return;
+        }
+    } else return;
+    const pending = inflight;
+    if (!pending || e.source !== pending.frame.contentWindow || d.id !== pending.id) return;
+    if (d.clase !== pending.expected && d.clase !== 'aviso') return;
+    clearTimeout(pending.timeout); inflight = null;
+    if (d.clase === 'aviso') pending.reject(Error(String(d.texto).slice(0,180)));
+    else pending.resolve(d);
+});
+function fit(c,img,x,y,w,h) {
+    const scale = Math.min(w/img.width,h/img.height);
+    const iw = scale*img.width, ih = scale*img.height;
+    c.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+}
+async function diptych(left,right) {
+    const page = Object.assign(document.createElement('canvas'),{width:2400,height:1500});
+    const c = page.getContext('2d');
+    c.fillStyle='#f9f6ec';c.fillRect(0,0,2400,1500);
+    c.fillStyle='#153338';c.font='88px Georgia,serif';c.fillText(t.title,96,182);
+    c.textAlign='right';c.font='36px Georgia,serif';c.fillText('Montepilatus    /    La Barra, Uruguay',2304,178);
+    c.fillRect(96,248,2208,2);c.fillRect(96,1250,2208,2);
+    c.imageSmoothingQuality='high';
+    const panels=[[96,left],[1228,right]];
+    for (const [x,img] of panels) {
+        fit(c,img,x,390,1076,720);
+        c.strokeStyle='#183a402b';c.lineWidth=2;c.strokeRect(x,391,1076,718);
+    }
+    c.textAlign='left';c.fillStyle='#813d24';c.font='italic 44px Georgia,serif';
+    c.fillText(left.alt+'   /   Pleamar',96,1350);
+    c.fillText(t.mine,1228,1350);
+    c.fillStyle='#153338';c.textAlign='right';c.font='34px Georgia,serif';c.fillText('Taller',2304,1350);
+    return png(page);
+}
+function release() {
+    for (const key of ['down','art']) {
+        const link = el(key), url = link.getAttribute('href');
+        if (url) setTimeout(() => URL.revokeObjectURL(url),9000);
+        link.removeAttribute('href');
+    }
+    el('preview').removeAttribute('src');
+}
+async function compare() {
+    const art = mode === 'simple' ? await simple.export() : (await call(paint,'exportar','cuadro')).imagen;
+    if (!isPNG(art)) throw Error(t.ePaint);
+    const right = await imageOf(art);
+    el('art').href = right.src;
+    try {
+        const print = await diptych(model,right);
+        el('down').href = URL.createObjectURL(print);
+        el('preview').src = el('down').href;
+        await el('preview').decode();
+        el('out').showModal();
+        el('saved').focus();
+    } catch {
+        release();
+        throw Error(t.eSheet);
+    }
+}
+function bind(id,action) {
+    el(id).onclick = async () => {
+        if (working || el('out').open || el('guide').open) return;
+        lock(true);
+        try { await action(); }
+        catch (e) { say(e.message || t.again); }
+        finally { lock(false); }
+    };
+}
+bind('take',choose);
+bind('pair',compare);
+bind('back',async () => {
+    if (mode === 'paint') await call(paint,'volver','listo');
+    else simple.finish();
+    where('play');
+});
+el('help').onclick = () => { el('guide').showModal(); el('titulo').focus(); };
+el('dismiss').onclick = () => el('guide').close();
+el('return').onclick = () => el('out').close();
+el('out').onclose = () => { release(); el('pair').focus({preventScroll:true}); };
+game.srcdoc = decode('srcGame').replaceAll('__LANG__', lang);
+
+</script>
+</body>
+</html>
