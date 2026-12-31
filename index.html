@@ -185,13 +185,18 @@ canvas{touch-action:pinch-zoom}
  header .tools,header button{pointer-events:auto}
 }
 
+#aula{color:#102f3b;font-size:.92rem;font-weight:550;white-space:nowrap;min-height:44px;padding:0 6px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#102f3b80;pointer-events:auto}
+#aula span{white-space:pre}
+#aula:hover{text-decoration-color:currentColor}
+@media(max-width:480px){#by{white-space:nowrap}}
+@media(max-width:410px){.tools{gap:4px}#aula{padding:0 2px}#aula span{display:none}}
 #about a{color:inherit;display:inline-block;padding:11px 0}
 #about .credit{padding-top:.75em;border-top:1px solid #17394580;font-size:.95rem;line-height:1.4}
 </style></head>
 <body><noscript>Para jugar, activá JavaScript. / Please enable JavaScript to play. / Ative o JavaScript para jogar.</noscript>
 <canvas tabindex="0" role="application" aria-describedby="prompt keys stage" id="scene"></canvas>
 <header id="top"><div><h1>Pleamar</h1><p id="by">Federico Rodríguez Páez · La Barra, UY</p></div>
-<div class="tools"><button id="lang">ES</button><button class="help" id="info">i</button></div></header>
+<div class="tools"><a id="aula" href="aula/index.html">Aula<span> · 30 min</span></a><button id="lang">ES</button><button class="help" id="info">i</button></div></header>
 <div id="dock"><div class="corner"><p id="prompt" aria-live="polite"></p>
 <div id="nudges" role="group" hidden><button id="left">◀</button><button id="right">▶</button><button id="up">▲</button><button id="down">▼</button></div></div>
 <footer>
@@ -476,7 +481,7 @@ function ui(){
  $('poster').hidden=!(win&&level===2);$('nudges').hidden=!guide||win;
  const items={lang:lang.toUpperCase(),stage,name:w[14+level],label:w[1],pct:p+'%',hint:w[3],go:w[level===2?5:4],poster:folioCopy[lang][0],prompt:win?w[level===2?7:6]:guide?direction(ax,ay,lang):w[p>=87?19:2],abouttitle:w[9],a1:w[10],a2:w[11],a3:w[12],close:w[13],keys:extra[4]};
  const rooms={es:['Mesa de grabado','Aula'],en:['Print studio','Classroom'],pt:['Mesa de gravura','Aula']}[lang];
- items.toPrint=rooms[0];items.toClass=rooms[1];$('toPrint').href='estampa.html?lang='+lang;$('toClass').href='aula/index.html?lang='+lang;$('toTaller').href='taller.html?lang='+lang;
+ items.toPrint=rooms[0];items.toClass=rooms[1];$('toPrint').href='estampa.html?lang='+lang;$('toClass').href='aula/index.html?lang='+lang;$('toTaller').href='taller.html?lang='+lang;$('aula').href=$('toClass').href;$('aula').firstChild.nodeValue=lang==='en'?'Class':'Aula';$('aula').setAttribute('aria-label',{es:'Aula: una clase de 30 minutos',en:'Class: 30 minutes, for the classroom',pt:'Aula: uma aula de 30 minutos'}[lang]);
  for(const [id,txt] of Object.entries(items))if($(id).textContent!==txt)$(id).textContent=txt;
  const labels={lang:extra[0],nudges:extra[1],scene:w[17]+' · '+w[14+level],reset:w[8],info:w[9],meter:w[1]};
  for(const [id,[dx,dy]] of Object.entries(steps))labels[id]=direction(-dx,-dy,lang);
@@ -500,9 +505,11 @@ function move(a,b){
  if(win&&document.activeElement!==canvas)$(level===2?'poster':'go').focus({preventScroll:true})
 }
 function focusScene(){canvas.focus({preventScroll:true})}
+// The chosen language stays in the address: a reload or a copied link opens in it.
+function keepLang(l){try{const u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(history.state,'',u)}catch{/* inside a frame there is no address to keep */}}
 $('lang').onclick=()=>{
  if(blocked()||drag)return;
- resetFeedback();lang=lang==='es'?'en':lang==='en'?'pt':'es';ui();if($('fail').hidden===false)reportRenderError();resize()
+ resetFeedback();lang=lang==='es'?'en':lang==='en'?'pt':'es';keepLang(lang);ui();if($('fail').hidden===false)reportRenderError();resize()
 };
 $('info').onclick=()=>{if(!blocked()&&!drag){resetFeedback();$('about').showModal()}};
 $('close').onclick=()=>$('about').close();
@@ -606,9 +613,9 @@ $('leave').onclick=()=>$('folio').close();
 $('poster').onclick=()=>{
  if(blocked()||!win||level!==2)return;
  const forms={
-  es:'Tres cintas de cobre y acero azulado frente al mar. De izquierda a derecha, un círculo, un ocho horizontal y una curva de tres lóbulos.',
-  en:'Three ribbons of copper and blue steel by the sea. From left to right, a circle, a figure eight on its side and a three-lobed curve.',
-  pt:'Três fitas de cobre e aço azulado à beira-mar. Da esquerda para a direita, um círculo, um oito deitado e uma curva de três lóbulos.'
+  es:'Tres cintas de cobre y metal azulado frente al mar. De izquierda a derecha, un círculo, un ocho horizontal y una curva de tres lóbulos.',
+  en:'Three ribbons of copper and blue metal by the sea. From left to right, a circle, a figure eight on its side and a three-lobed curve.',
+  pt:'Três fitas de cobre e metal azulado à beira-mar. Da esquerda para a direita, um círculo, um oito deitado e uma curva de três lóbulos.'
  };
  const t=folioCopy[lang],ticket=++serial,alt='Pleamar · '+I[lang].slice(14,17).join(', ')+'. '+forms[lang];
  busy=true;$('poster').disabled=true;

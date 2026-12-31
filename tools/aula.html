@@ -182,7 +182,7 @@ dialog footer{margin-top:16px;flex-wrap:wrap}
 <p id="prefer"><label><input type="checkbox" id="lite"> <span data-t="lite">Usar trazo simple desde el inicio</span></label></p>
 </details>
 <details><summary data-t="aboutT">Autoría y privacidad</summary>
-<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.3.0 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
+<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.3.1 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
 <p data-t="private">Las imágenes quedan en la memoria de esta pestaña. Si se interrumpe el motor gráfico, se intenta recuperar la última copia disponible en trazo simple. Los últimos trazos pueden perderse. Solo las descargas se guardan como archivos.</p>
 <pre>MIT License
 
@@ -441,8 +441,19 @@ function label() {
     el('take').firstChild.nodeValue = (engine === 'simple' || lite.checked) ? t.takeSimple : t.take;
 }
 lite.checked = location.hash === '#trazo' || new URLSearchParams(location.search).get('modo') === 'trazo';
-lite.onchange = label;
+// Another language is another address: it carries the simple brush along, chosen by link or by hand.
+function links() {
+    for (const a of el('langs').children) {
+        const u = new URL(location.href);
+        u.searchParams.set('lang', a.lang);
+        if (lite.checked) u.searchParams.set('modo', 'trazo'); else u.searchParams.delete('modo');
+        u.hash = '';
+        a.href = u.href;
+    }
+}
+lite.onchange = () => { label(); links(); };
 label();
+links();
 
 function imageOf(blob) {
     const url = URL.createObjectURL(blob);
