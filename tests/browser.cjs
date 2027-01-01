@@ -21,6 +21,258 @@ async function open(options, link) {
 const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const done = (p) => p.evaluate(() => win);
 const tests = {
+    async 'shared mode reaches the class and studio through all game links but is never sent to friends'(){
+        const p=await open(desk,'aula/index.html?lang=es&modo=trazo');
+        await p.click('#take');await p.waitForSelector('#paper');await p.click('#paper');
+        await p.waitForFunction(()=>!!sessionStorage.getItem('pleamar:aula:1'));
+        const stored=()=>p.evaluate(()=>sessionStorage.getItem('pleamar:aula:1'));
+        const privateDrawing=await stored();
+        await p.goto(base+'?lang=es&shared=1');
+        for(const lang of ['es','en','pt']){
+            assert.equal(await p.getAttribute('html','lang'),lang);
+            for(const id of ['aula','toClass','toTaller','crear','studioLink','toPrint']){
+                const u=new URL(await p.locator('#'+id).evaluate(a=>a.href));
+                assert.equal(u.searchParams.get('lang'),lang);
+                assert.equal(u.searchParams.get('shared'),'1');
+            }
+            await p.click('#lang');
+        }
+        await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true}));
+        assert.ok(!await p.isVisible('#give'));   // the first look belongs to the sculpture
+        await p.focus('#scene');await p.keyboard.press('ArrowRight');await p.click('#give');await p.click('#copyView');await p.waitForSelector('#manualView:visible');
+        assert.equal(new URL(await p.inputValue('#manualView')).searchParams.has('shared'),false);
+        await p.click('#returnView');await p.click('#aula');await p.waitForSelector('#take:enabled');
+        assert.ok(!await p.isVisible('#recoverDraft'));assert.equal(await stored(),privateDrawing);
+        assert.deepEqual(p.problems,[]);
+    },
+    async 'reload keeps the unfinished angle only in its navigation entry and skips shared mode'(){
+        const p=await open(desk,'?lang=es#vista=3,4300,-1900');
+        const angle=()=>p.evaluate(()=>[level,ax,ay]);
+        await p.focus('#scene');await p.keyboard.press('ArrowRight');
+        const moved=await angle();assert.notDeepEqual(moved,[2,.43,-.19]);
+        await p.reload();assert.deepEqual(await angle(),moved);
+        const q=await open(desk,'?lang=es#vista=3,4300,-1900');assert.deepEqual(await q.evaluate(()=>[level,ax,ay]),[2,.43,-.19]);
+        await p.goto(base+'?lang=es&shared=1#vista=3,4300,-1900');
+        await p.focus('#scene');await p.keyboard.press('ArrowRight');await p.reload();
+        assert.deepEqual(await angle(),[2,.43,-.19]);assert.deepEqual(p.problems,[]);
+    },
+    async 'both signed grounds and the blank step between them survive undo, reload and redo'(){
+        const p=await open({viewport:{width:850,height:650},reducedMotion:'reduce'},'aula/index.html?lang=es');
+        const f=()=>p.frames().at(-1);
+        const resume=async()=>{await p.reload();await p.click('#resumeDraft');await p.waitForSelector('#paint:not(.off)');};
+        const save=async([name,n])=>p.waitForFunction(([author,count])=>{
+            const oil=JSON.parse(sessionStorage.getItem('pleamar:aula:1'))?.oil;
+            return oil && oil.ops.length===count && (oil.signature?.name||null)===author;
+        },[name,n]);
+        const name=()=>f().evaluate(()=>window.__taller.ui.signatureState()?.name||null);
+        const paint=async(author,direction,count)=>{
+            await f().focus('#gl');for(const key of ['Space',direction,direction,'Space']) await p.keyboard.press(key);
+            await f().click('#firmar');await f().fill('#autor',author);await f().click('#firma-ok');await save([author,count]);
+        };
+        await p.click('#take');await p.waitForSelector('#paint:not(.off)');
+        await f().click('[data-tool=pastel]');await paint('A','ArrowLeft',1);
+        await f().click('#abrir-mas');await f().click('#abrir-nueva');await f().click('button[data-ground=papel]');
+        await save([null,2]);await resume();assert.equal(await name(),null);
+        await paint('B','ArrowRight',3);await resume();assert.equal(await name(),'B');
+        for(let i=0;i<2;i++)await f().click('#deshacer');
+        assert.equal(await name(),'A');await save(['A',1]);await resume();assert.equal(await name(),'A');
+        for(let i=0;i<2;i++)await f().click('#rehacer');
+        assert.equal(await name(),'B');assert.deepEqual(p.problems,[]);
+    },
+    async 'a second sculpture and its angle survive a return to the game from a recovered painting'(){
+        const p=await open(desk,'aula/index.html?lang=es&modo=trazo');
+        await p.waitForSelector('#take:enabled');
+        let g=p.frames().find(f=>f.name()==='game')||p.frames()[1];
+        const r=await g.evaluate(()=>({dx:ax/.64*S,dy:ay/.64*S,p:canvas.getBoundingClientRect().toJSON()}));
+        const box=await p.locator('#game').boundingBox();
+        const x=box.x+r.p.x+r.p.width*.5+r.dx*.5,y=box.y+r.p.y+r.p.height*.45+r.dy*.5;
+        await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-r.dx,y-r.dy,{steps:5});await p.mouse.up();
+        await g.click('#go');await g.focus('#scene');await p.keyboard.press('ArrowUp');
+        const position=()=>g.evaluate(()=>[level,ax,ay,Array.from(joined)]);
+        const before=await position();assert.equal(before[0],1);assert.deepEqual(before[3],[0]);
+        await p.click('#take');await p.waitForSelector('#simple:not([hidden])');
+        await p.waitForFunction(()=>document.activeElement===document.getElementById('back'));
+        await p.focus('#paper');for(const k of ['Space','ArrowRight','Space'])await p.keyboard.press(k);
+        const state=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('pleamar:aula:1')));
+        await p.waitForFunction(()=>!!sessionStorage.getItem('pleamar:aula:1'));const saved=await state();
+        assert.equal(saved.title,'Vaivén');await p.reload();await p.click('#resumeDraft');await p.click('#back');
+        g=p.frames().find(f=>f.name()==='game')||p.frames()[1];
+        assert.deepEqual(await position(),before);await p.click('#take');await p.waitForSelector('#back:visible');
+        assert.equal((await state()).title,'Vaivén');assert.deepEqual((await state()).pose,saved.pose);
+        assert.equal((await state()).view===saved.view,true,'model PNG must not change');
+        assert.deepEqual(p.problems,[]);
+    },
+    async 'a received angle unlocks the print only after three different pieces, from any start'(){
+        for (const [first,lang] of [[2,'es'],[1,'pt'],[0,'en']]){
+            const p=await open(desk,'?lang='+lang+'#vista='+(first+1)+',500,0');
+            await p.focus('#scene');await p.keyboard.press('ArrowLeft');
+            assert.equal(await done(p),true);
+            for(let n=0;n<3;n++){
+                assert.equal(await p.evaluate(()=>level),(first+n)%3);
+                if(first===2 && n===1){
+                    await p.reload();await p.waitForSelector('#scene');
+                    assert.deepEqual(await p.evaluate(()=>[level,win,joined.size]),[0,true,2]);
+                }
+                assert.equal(await p.isVisible('#poster'),n===2);
+                assert.equal(await p.textContent('#prompt'),await p.evaluate(i=>I[lang][i],n===2?7:6));
+                assert.ok((await p.textContent('#stage')).endsWith((n+1)+' / 3'));
+                if(n===2)break;
+                await p.click('#go');
+                const {dx,dy,rect}=await p.evaluate(()=>({dx:ax/.64*S,dy:ay/.64*S,rect:canvas.getBoundingClientRect().toJSON()}));
+                const x=rect.left+rect.width*.5+dx*.5,y=rect.top+rect.height*.45+dy*.5;
+                await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-dx,y-dy,{steps:5});await p.mouse.up();
+                assert.ok(await done(p));
+            }
+            await p.focus('#scene');await p.keyboard.press('Enter');
+            await p.waitForSelector('#folio[open]');assert.equal(await p.locator('#print').evaluate(i=>i.naturalWidth),3000);
+            await p.keyboard.press('Escape');await p.click('#go');
+            assert.equal(await p.evaluate(()=>level),0);assert.ok(!(await p.isVisible('#poster')));
+            assert.deepEqual(p.problems,[]);await p.context().close();
+        }
+    },
+    async 'editable oil keeps its height and the undo and redo stack across navigation'() {
+        const p=await open({viewport:{width:820,height:640},reducedMotion:'reduce'},'aula/index.html?lang=en');
+        const f=()=>p.frames().at(-1), wait=()=>p.waitForSelector('#pair:not([hidden]):enabled');
+        await p.click('#take');await wait();
+        const stroke=async(tool,dir)=>{
+            await f().click('[data-tool='+tool+']');await f().focus('#gl');
+            for (const k of ['Space',dir,dir,dir,dir,'Space']) await p.keyboard.press(k);
+        };
+        const recorded=async n=>p.waitForFunction(expected=>{
+            const q=JSON.parse(sessionStorage.getItem('pleamar:aula:1'))?.oil;
+            return q && q.ops.length===expected;
+        },n,{timeout:25000});
+        const relief=async()=>f().evaluate(()=>{
+            const t=window.__taller,d=t.serialize();let pigment=0,height=0;
+            for(let i=0;i<d.hi.length;i+=4){
+                pigment+=d.hi[i]+d.hi[i+1]+d.hi[i+2];
+                height+=d.hi[i+3]*256+d.lo[i+3];
+            }
+            return {count:d.ops.length,height,pigment,tool:t.tool,undo:t.canUndo(),redo:t.canRedo()};
+        });
+        await stroke('oleo','ArrowRight');await recorded(1);
+        await stroke('pastel','ArrowUp');await recorded(2);
+        const before=await relief();
+        assert.equal(before.count,2);assert.ok(before.height>0);assert.ok(before.undo);
+        const restart=async()=>{await p.reload();await p.waitForSelector('#recoverDraft[open]');
+            await p.click('#resumeDraft');await wait();await p.waitForFunction(()=>mode==='paint');};
+        await restart(); const after=await relief();
+        assert.ok(Math.abs(before.height-after.height)<=before.height*.015,JSON.stringify({before,after}));
+        assert.equal(after.count,2);assert.equal(after.tool,'pastel');assert.ok(after.undo);
+        await f().click('#deshacer');await recorded(1);
+        const one=await relief();assert.ok(one.redo && one.undo && one.height>0);
+        assert.notEqual(one.pigment,after.pigment);
+        await restart();const resumed=await relief();assert.ok(resumed.redo && resumed.undo);
+        await f().click('#rehacer');const again=await relief();
+        assert.equal(again.count,2);assert.equal(again.redo,false);
+        assert.ok(Math.abs(again.pigment-after.pigment)<=Math.max(30,after.pigment*.02));
+        await f().click('#deshacer');await f().click('#deshacer');
+        const blank=await relief();assert.equal(blank.count,0);assert.equal(blank.height,0);
+        await f().click('#rehacer');await stroke('oleo','ArrowLeft');assert.equal((await relief()).redo,false);
+        await p.click('#pair');await p.waitForSelector('#out[open]');assert.equal(await p.locator('#preview').evaluate(i=>i.naturalWidth),2400);
+        assert.deepEqual(p.problems,[]);
+    },
+    async 'lost WebGL on resume and corrupt native texture both use the saved flat proof'() {
+        const p=await open({viewport:{width:640,height:480},reducedMotion:'reduce'},'aula/index.html?lang=pt');
+        await p.click('#take');await p.waitForSelector('#pair:not([hidden]):enabled');
+        const f=p.frames().at(-1);await f.focus('#gl');
+        for (const k of ['Space','ArrowLeft','Space']) await p.keyboard.press(k);
+        await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('pleamar:aula:1'))?.oil);
+        const saved=await p.evaluate(()=>sessionStorage.getItem('pleamar:aula:1'));
+        // Reload once before injecting the damaged copy. This makes a late
+        // checkpoint from the original studio unable to replace the test input.
+        await p.reload();await p.waitForSelector('#recoverDraft[open]');
+        for(const broken of [true,false]){
+            await p.evaluate(([s,b])=>{const item=JSON.parse(s);if(b)item.oil.surface='bad';sessionStorage.setItem('pleamar:aula:1',JSON.stringify(item));},[saved,broken]);
+            await p.reload();await p.waitForSelector('#recoverDraft[open]');
+            // Install the unavailable-context fixture IN the isolated studio
+            // before any scripts run, even when Chrome gives srcdoc its own process.
+            await p.evaluate(b=>{
+                window.signals=[];
+                window.addEventListener('message',e=>{if(e.source===paint.contentWindow)window.signals.push(e.data?.clase);});
+                if(!b){
+                    const original=framePage;
+                    framePage=id=>{
+                        const html=original(id);
+                        return id!=='srcTaller'?html:html.replace('<head>', '<head><script>const nativeContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:nativeContext.call(this,type,...args);};</script>');
+                    };
+                }
+            },broken);
+            await p.click('#resumeDraft');
+            await p.waitForFunction(()=>mode!=='play');
+            assert.equal(await p.evaluate(()=>mode),'simple',JSON.stringify(await p.evaluate(()=>signals)));
+            assert.ok(await p.evaluate(b=>signals.includes(b?'taller':'simple'),broken));
+            await p.waitForSelector('#simple:not([hidden])');await p.click('#pair');await p.waitForSelector('#out[open]');
+            assert.equal(await p.locator('#preview').evaluate(i=>i.naturalWidth),2400);
+        }
+        assert.deepEqual(p.problems,[]);
+    },
+
+
+    async 'shared fallback cannot read, replace or erase a previous class in the same tab'() {
+        const p=await open(phone,'aula/index.html?lang=es&modo=trazo');
+        const stroke=async()=>{await p.click('#take');await p.waitForSelector('#simple:not([hidden])');await p.focus('#paper');for(const k of ['Space','ArrowRight','Space'])await p.keyboard.press(k)};
+        const draft=()=>p.evaluate(()=>sessionStorage.getItem('pleamar:aula:1'));
+        await stroke();await p.waitForFunction(()=>sessionStorage.getItem('pleamar:aula:1'));const original=await draft();
+        await p.addInitScript(()=>{const real=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(v,...a){return /webgl/.test(v)?null:real.call(this,v,...a)}});
+        await p.goto(base+'taller.html?lang=pt&shared=1');await p.click('#trazo-alternativo');
+        await p.waitForSelector('#take:enabled');assert.equal(new URL(p.url()).searchParams.get('shared'),'1');
+        assert.equal(await p.isVisible('#recoverDraft'),false);await stroke();await p.waitForTimeout(500);
+        await p.click('#pair');await p.waitForSelector('#out[open]');await p.click('#return');
+        await p.click('#help');await p.click('#finishClass');await Promise.all([p.waitForEvent('load'),p.click('#erase')]);
+        await p.waitForSelector('#take:enabled');assert.ok(!await p.isVisible('#recoverDraft'));assert.ok(original && original===await draft());
+        await p.goto(base+'aula/index.html?lang=es');await p.waitForSelector('#recoverDraft[open]');assert.deepEqual(p.problems,[]);
+    },
+    async 'painted and signed pastel survives a full size diptych and a later write failure'() {
+        const p=await open({viewport:{width:860,height:620},reducedMotion:'reduce'},'aula/index.html?lang=es');
+        await p.click('#take');await p.waitForSelector('#pair:enabled:not([hidden])');
+        const f=p.frames().at(-1);
+        await f.click('[data-tool=pastel]');await f.focus('#gl');
+        for(const k of ['Space','ArrowRight','ArrowRight','ArrowUp','ArrowUp','Space'])await p.keyboard.press(k);
+        await f.click('#firmar');assert.equal(await f.isVisible('#rememberRow'),false);await f.fill('#autor','Prueba');await f.click('#firma-ok');
+        await p.waitForFunction(()=>sessionStorage.getItem('pleamar:aula:1'));
+        await p.click('#pair');await p.waitForSelector('#out[open]');await p.click('#return');
+        await p.waitForFunction(()=>!!sessionStorage.getItem('pleamar:aula:1'));
+        const width=await p.evaluate(async()=>{const i=new Image();i.src=JSON.parse(sessionStorage.getItem('pleamar:aula:1')).art;await i.decode();return i.naturalWidth});
+        assert.ok(width>0&&width<=1500);
+        await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')};commitDraft()});
+        assert.ok(await p.evaluate(()=>sessionStorage.getItem('pleamar:aula:1')!==null));
+        await p.reload();await p.waitForSelector('#recoverDraft[open]');await p.click('#resumeDraft');
+        await p.waitForFunction(()=>mode==='paint');
+        const state=await p.frames().at(-1).evaluate(()=>{const t=window.__taller;return [t.serialize().signature.name,t.tool,t.canUndo()];});
+        assert.deepEqual(state,['Prueba','pastel',true]);assert.deepEqual(p.problems,[]);
+    },
+    async 'an angle by message, three languages, private tabs and no clipboard'(){
+        for (const lang of ['es','pt','en']) {
+            const p=await open({...phone,viewport:{width:320,height:568}},'?lang='+lang+'&utm_source=whatsapp#vista=2,4330,-2050');
+            assert.deepEqual(await p.evaluate(()=>[level,ax,ay,win]),[1,.433,-.205,false]);
+            assert.ok(await fits(p));
+            await p.focus('#scene'); await p.keyboard.press('ArrowRight');
+            await p.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});});
+            await p.click('#give');await p.waitForSelector('#anglePreview:visible');
+            assert.equal(await p.evaluate(()=>document.querySelector('#anglePreview').naturalWidth),1050);
+            await p.click('#copyView');await p.waitForSelector('#manualView:visible');const link=await p.inputValue('#manualView');
+            assert.equal(link,base+'?lang='+lang+'#vista=2,4830,-2050');
+            await p.click('#returnView');
+            const q=await open(desk,link.slice(base.length));assert.deepEqual(await q.evaluate(()=>[level,ax,ay,lang,win]),[1,.483,-.205,lang,false]);
+            await q.goto(base+'?lang='+lang+'#vista=3,0,0');await q.reload();assert.equal(await q.evaluate(()=>level),0);
+            assert.deepEqual(p.problems,[]);assert.deepEqual(q.problems,[]);
+            await p.context().close();await q.context().close();
+        }
+    },
+    async 'frame and paper have the full usable width at high density'(){
+        const p=await open({...phone,viewport:{width:390,height:844},deviceScaleFactor:3},'aula/index.html?lang=pt');
+        await p.waitForSelector('#take:enabled');
+        const game=p.frames()[1];
+        await game.waitForFunction(()=>Math.abs(innerWidth-390)<=2);
+        await p.click('#take');await p.waitForSelector('#pair:enabled:not([hidden])');
+        const studio=p.frames().at(-1);
+        await studio.waitForFunction(()=>window.__taller?.cssRect.width>260);
+        await p.setViewportSize({width:844,height:390});await studio.waitForFunction(()=>Math.abs(innerWidth-844)<=3);
+        await p.setViewportSize({width:390,height:844});await studio.waitForFunction(()=>Math.abs(innerWidth-390)<=2&&window.__taller.cssRect.width>260);
+        assert.deepEqual(p.problems,[]);
+    },
+
     async 'manual brush both ways survives reload, copied address and unrelated parameters'() {
         const p = await open(phone, 'aula/index.html?lang=es&from=visita#sala');
         const ready = page => page.waitForSelector('#take:not([disabled])');
@@ -76,7 +328,7 @@ const tests = {
             assert.ok(await fits(p)); assert.deepEqual(p.problems, []); await p.context().close();
         }
     },
-    async 'resume a class after reload with its model and a flat proof, then end the class'() {
+    async 'resume a class after reload with its model and the right brush, then end the class'() {
         for(const [lang,trazo] of [['es',true],['pt',false]]) {
             const p=await open(phone,'aula/index.html?lang='+lang+(trazo?'&modo=trazo':''));
             await p.click('#take'); await p.waitForSelector('#pair:not([hidden]):enabled',{timeout:40000});
@@ -85,18 +337,20 @@ const tests = {
                 await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space');
             } else {
                 const studio=p.frames().find(f=>f.name()==='paint')||p.frames().at(-1);
-                await studio.waitForFunction(()=>!!window.__taller);
+                await studio.waitForFunction(()=>!!window.__taller && window.__taller.cssRect.width>0 && !document.getElementById('opening'));
+                await studio.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok()))));
                 const r=await studio.evaluate(()=>window.__taller.cssRect), box=await p.locator('#paint').boundingBox();
                 const x=box.x+r.left+r.width*.3, y=box.y+r.top+r.height*.5;
                 await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+.3*r.width,y,{steps:12});await p.mouse.up();
+                await studio.waitForFunction(()=>window.__taller.canUndo());
             }
-            await p.waitForFunction(()=>sessionStorage.getItem('pleamar:aula:1'),null,{timeout:17000});
+            await p.waitForFunction(flat=>{const q=JSON.parse(sessionStorage.getItem('pleamar:aula:1'));return q && (flat || q.oil?.ops?.length>0);},trazo,{timeout:30000});
             const title=await p.textContent('#step');
             await p.reload();await p.waitForSelector('#recoverDraft[open]');
             assert.equal(await p.isVisible('#simple'),false);
-            await p.click('#resumeDraft');await p.waitForSelector('#simple:not([hidden])');
+            await p.click('#resumeDraft');await p.waitForFunction(s=>mode===s,trazo?'simple':'paint');
             assert.equal(await p.textContent('#step'),title);
-            assert.equal(await p.isChecked('#trace'),false);
+            if(trazo) assert.equal(await p.isChecked('#trace'),false); else assert.equal(await p.frames().at(-1).evaluate(()=>window.__taller.canUndo()),true);
             if(trazo) assert.ok(await p.evaluate(()=>document.getElementById('paper').getContext('2d').getImageData(750,500,1,1).data[1]<150));
             await p.click('#pair'); await p.waitForSelector('#out[open]');
             assert.equal(await p.evaluate(()=>document.getElementById('preview').naturalWidth),2400);
@@ -204,6 +458,9 @@ const tests = {
             assert.equal(await p.textContent('#step'), title); assert.match(await p.textContent('#take'), new RegExp('^' + take)); assert.ok(await fits(p));
             const game = p.frames().find((f) => f !== p.mainFrame());
             assert.equal(await game.evaluate(() => document.documentElement.lang), lang);
+            assert.equal(await game.isVisible('#meter'),false);assert.doesNotMatch(await game.textContent('#prompt'),/100/);
+            await game.focus('#scene');await p.keyboard.press('ArrowLeft');
+            assert.match(await game.textContent('#turnFeedback'),/^(El hueco|The gap|O vão)/);
             await p.click('#take'); await p.waitForSelector('#pair:not([hidden]):not([disabled])', { timeout: 60000 });
             const studio = p.frames().filter((f) => f !== p.mainFrame()).at(-1);
             assert.equal(await studio.textContent('#abrir-modelo b'), model);
@@ -245,6 +502,13 @@ const tests = {
             assert.equal((await p.request.get(base + 'aula/' + file)).headers()['content-type'], 'application/pdf');
         }
         assert.equal(await p.locator('#langs a').count(), 3);
+        const {pathToFileURL}=require('node:url');
+        for(const [lang,file] of [['es','guia.pdf'],['pt','guia-pt.pdf'],['en','guide-en.pdf']]){
+            await p.goto(pathToFileURL(path.join(root,'aula/index.html')).href+'?lang='+lang);
+            await p.click('#help');
+            assert.equal(await p.getAttribute('#sheet','href'),null);
+            assert.ok((await p.textContent('#sheet')).includes(file));
+        }
     },
     async 'Taller opens here, and offers the simple brush where there is no WebGL'() {
         const p = await open(phone, 'taller.html'); await p.waitForFunction(() => window.__tallerUI, null, { timeout: 30000 });
@@ -276,7 +540,15 @@ const tests = {
     },
     async 'changing the language in the class keeps the simple brush'() {
         const simple = { es: /^Pintar con trazo simple/, en: /^Paint with the simple brush/, pt: /^Pintar com traço simples/ };
-        const change = async (p, to) => { await p.click('#help'); await Promise.all([p.waitForURL((u) => u.searchParams.get('lang') === to), p.click('#langs [lang=' + to + ']')]); await p.waitForSelector('#take:not([disabled])', { timeout: 20000 }); };
+        const change = async (p, to) => {
+            await p.click('#help');
+            const link=p.locator('#langs [lang='+to+']');
+            assert.equal(new URL(await link.getAttribute('href')).searchParams.get('lang'),to);
+            // Wait for the native dialog to be painted over the cross-process frame.
+            await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+            await Promise.all([p.waitForURL((u)=>u.searchParams.get('lang')===to,{waitUntil:'domcontentloaded'}),link.tap()]);
+            await p.waitForSelector('html[lang="'+to+'"] #take:enabled',{timeout:20000});
+        };
         const starts = async (p, at) => { await p.click('#take'); await p.waitForSelector('#simple:not([hidden])', { timeout: 20000 }); assert.ok(!(await p.getAttribute('#paint', 'srcdoc')), at); };
         for (const blind of [false, true]) for (const from of ['es', 'en', 'pt']) for (const to of ['es', 'en', 'pt'].filter((l) => l !== from)) {
             const context = await browser.newContext({ ...phone, locale: 'fr-FR' }), p = await context.newPage(), at = from + ' → ' + to + (blind ? ', no WebGL' : '');
@@ -305,7 +577,7 @@ const tests = {
 };
 (async () => {
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); base = 'http://127.0.0.1:' + server.address().port + '/';
-    browser = safari ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    browser = await require('./launch.cjs')(process.argv.includes('--webkit') ? 'webkit' : process.argv.includes('--chrome') ? 'chrome' : 'shell');
     let failed = 0;
     for (const [name, run] of Object.entries(tests)) {
         if (only && !name.includes(only)) continue;
