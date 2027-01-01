@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2
+
+- The print studio is one tap from the game. Sculpture names follow the selected language, including on the exported print.
+- After a reload, the classroom offers the last flat copy from the tab, with its original reference, if storage is available. End the class in Guide to discard it.
+- Larger black QR codes in the six guide pages improve reading from monochrome prints.
+- The ink picker keeps its accessible name in compact layouts without using zero-size text.
+- The classroom keeps a manual brush choice in the address, through a reload or a change of language.
+- The classroom introduces the selected activity in its language before the embedded pages load.
+- Includes Taller 2.3.2 with the single-tap oil fix and localized startup.
+
 ## 1.0.1
 
 - A small link to the class in the first screen, beside the help.

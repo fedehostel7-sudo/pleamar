@@ -2,8 +2,7 @@ cff-version: 1.2.0
 message: "To cite this work / Para citar esta obra"
 title: "Pleamar"
 type: software
-version: 1.0.1
-date-released: 2026-12-31
+version: 1.0.2
 license: MIT
 authors:
   - family-names: "Rodríguez Páez"

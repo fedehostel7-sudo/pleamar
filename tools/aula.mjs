@@ -16,7 +16,7 @@ function game() {
     let html = read('index.html').replace(/<link rel="canonical"[^>]*>\n|<meta (?:property|name)="(?:og|twitter)[^>]*>\n/g, '');
     html = cut(html, '<p id="more">', '<p class="credit">');
     html = cut(html, ' · <a href="https://github.com', '</p>');
-    html = html.replace(/<a id="crear"[\s\S]*?<\/a>/, '').replace(/<a id="aula"[\s\S]*?<\/a>/, '');
+    html = html.replace(/<a id="studioLink"[\s\S]*?<\/a>/, '').replace(/<a id="crear"[\s\S]*?<\/a>/, '').replace(/<a id="aula"[\s\S]*?<\/a>/, '');
     html = html.replaceAll(' autofocus', '').replace("$('about').showModal()", "$('about').showModal();$('abouttitle').focus()").replace("$('folio').showModal();", "$('folio').showModal();$('printtitle').focus();");   // a frame may not take the focus on its own
     return swap(html, [
         ['</style></head>', `/* inside the classroom the viewport is shorter, and the class picks the language */
@@ -57,7 +57,7 @@ if(c&&sky)requestAnimationFrame(()=>parent.postMessage({clase:'lista'},'*'));
     ]);
 }
 
-/* Taller, through its own host option: nothing is stored, and the classroom keeps the last copy */
+/* Taller leaves storage to its host. The classroom keeps one flat copy in this tab. */
 function studio() {
     const host = `<style>
 #mas .idiomas,.own{display:none!important}

@@ -21,6 +21,136 @@ async function open(options, link) {
 const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const done = (p) => p.evaluate(() => win);
 const tests = {
+    async 'manual brush both ways survives reload, copied address and unrelated parameters'() {
+        const p = await open(phone, 'aula/index.html?lang=es&from=visita#sala');
+        const ready = page => page.waitForSelector('#take:not([disabled])');
+        for (const on of [true, false]) {
+            await ready(p); await p.click('#help');
+            const details = p.locator('details summary').first();
+            if (!(await p.locator('#lite').isVisible())) await details.click();
+            await p.click('#lite'); await p.click('#dismiss');
+            const u = new URL(p.url());
+            assert.equal(u.searchParams.get('from'),'visita'); assert.equal(u.hash,'#sala');
+            assert.equal(u.searchParams.get('modo'), on ? 'trazo' : null);
+            assert.equal(new URL(await p.locator('#langs [lang=en]').getAttribute('href')).hash, '#sala');
+            await p.reload(); await ready(p);
+            const q = await open({ ...phone, locale:'fr-FR' }, u.href.slice(base.length));
+            await ready(q);
+            for (const page of [p,q]) {
+                assert.equal(await page.isChecked('#lite'),on);
+                assert.equal((await page.textContent('#take')).includes('trazo simple'),on);
+            }
+            await q.click('#take');
+            await q.waitForSelector(on ? '#simple:not([hidden])' : '#paint:not(.off)', { timeout: 40000 });
+            assert.equal(await q.isVisible('#simple'), on);
+            assert.deepEqual(q.problems, []); await q.context().close();
+        }
+        assert.deepEqual(p.problems, []);
+    },
+    async 'legacy fragment is removed after opting out'() {
+        const p = await open(phone, 'aula/index.html?lang=pt#trazo');
+        await p.waitForSelector('#take:not([disabled])'); assert.equal(await p.isChecked('#lite'),true);
+        await p.click('#help'); await p.locator('details summary').first().click(); await p.click('#lite');
+        assert.equal(new URL(p.url()).hash, ''); await p.reload(); await p.waitForSelector('#take:not([disabled])');
+        assert.equal(await p.isChecked('#lite'), false); assert.deepEqual(p.problems, []);
+    },
+    async 'Portuguese simple brush is localized before any embedded project arrives'() {
+        const c = await browser.newContext({ ...phone, locale:'en-US' }), p = await c.newPage();
+        const data = fs.readFileSync(path.join(root,'aula/index.html'),'utf8').split('<script type="text/plain" id="srcGame">')[0];
+        await p.route('**/aula/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: data }));
+        await p.goto(base + 'aula/index.html?lang=pt&modo=trazo');
+        assert.match(await p.innerText('#opening'), /Preparando o traço simples/);
+        assert.equal(await p.getAttribute('html','lang'),'pt');
+        assert.ok(await p.evaluate(() => document.getElementById('studio').inert));
+        assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('studio')).visibility), 'visible', 'Chrome stops the frames inside a hidden studio and the class never opens');
+        assert.ok(await p.isDisabled('#take'));
+        assert.doesNotMatch(await p.innerText('body'), /Del metal al cuadro/);
+    },
+    async 'the simple brush and named ink control open on compact WebKit layouts'() {
+        for (const [width,height] of [[320,568],[375,748],[640,360],[641,360]]) {
+            const p=await open({...phone, viewport:{width,height}}, 'aula/index.html?lang=es&modo=trazo');
+            await p.click('#take'); await p.waitForSelector('#simple:not([hidden])');
+            const ink=p.getByLabel('Tinta',{exact:true});
+            assert.ok(await ink.isVisible());
+            assert.ok(await ink.evaluate(e => parseFloat(getComputedStyle(e.parentNode).fontSize)>0));
+            assert.ok(await fits(p)); assert.deepEqual(p.problems, []); await p.context().close();
+        }
+    },
+    async 'resume a class after reload with its model and a flat proof, then end the class'() {
+        for(const [lang,trazo] of [['es',true],['pt',false]]) {
+            const p=await open(phone,'aula/index.html?lang='+lang+(trazo?'&modo=trazo':''));
+            await p.click('#take'); await p.waitForSelector('#pair:not([hidden]):enabled',{timeout:40000});
+            if (trazo) {
+                await p.focus('#paper'); await p.keyboard.press('Space');
+                await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space');
+            } else {
+                const studio=p.frames().find(f=>f.name()==='paint')||p.frames().at(-1);
+                await studio.waitForFunction(()=>!!window.__taller);
+                const r=await studio.evaluate(()=>window.__taller.cssRect), box=await p.locator('#paint').boundingBox();
+                const x=box.x+r.left+r.width*.3, y=box.y+r.top+r.height*.5;
+                await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+.3*r.width,y,{steps:12});await p.mouse.up();
+            }
+            await p.waitForFunction(()=>sessionStorage.getItem('pleamar:aula:1'),null,{timeout:17000});
+            const title=await p.textContent('#step');
+            await p.reload();await p.waitForSelector('#recoverDraft[open]');
+            assert.equal(await p.isVisible('#simple'),false);
+            await p.click('#resumeDraft');await p.waitForSelector('#simple:not([hidden])');
+            assert.equal(await p.textContent('#step'),title);
+            assert.equal(await p.isChecked('#trace'),false);
+            if(trazo) assert.ok(await p.evaluate(()=>document.getElementById('paper').getContext('2d').getImageData(750,500,1,1).data[1]<150));
+            await p.click('#pair'); await p.waitForSelector('#out[open]');
+            assert.equal(await p.evaluate(()=>document.getElementById('preview').naturalWidth),2400);
+            await p.click('#return'); await p.click('#help');
+            await p.click('#finishClass'); await p.click('#stay');
+            assert.ok(await p.evaluate(()=>!!sessionStorage.getItem('pleamar:aula:1')));
+            await p.click('#finishClass');
+            await Promise.all([p.waitForEvent('load'),p.click('#erase')]);
+            await p.waitForSelector('#take:enabled');
+            assert.equal(await p.evaluate(()=>sessionStorage.getItem('pleamar:aula:1')),null);
+            assert.ok(!await p.isVisible('#recoverDraft'));assert.deepEqual(p.problems,[]);await p.context().close();
+        }
+    },
+    async 'the print studio is reachable immediately and carries each translated title into its proof'() {
+        for (const [lang,names] of [['es',['Órbita','Vaivén','Resaca']],['pt',['Órbita','Balanço','Ressaca']],['en',['Orbit','Sway','Backwash']]]) {
+            const p=await open({...phone,viewport:{width:320,height:568}},'index.html?lang='+lang);
+            const anchor=p.locator('#studioLink'), pos=await anchor.boundingBox();
+            assert.ok(pos && pos.y+pos.height<568 && pos.height>=44 && await fits(p));
+            await anchor.click();await p.waitForSelector('#wall figure');
+            assert.equal(new URL(p.url()).searchParams.get('lang'),lang);
+            assert.deepEqual(await p.locator('#tabs button').allTextContents(),names);
+            assert.deepEqual(await p.locator('#wall em').allTextContents(),names);
+            // Check what actually goes on the 3600px print, independently of the image description.
+            const [light,label]={es:['morning','Mañana'],pt:['sunset','Poente'],en:['night','Night']}[lang];
+            await p.click('[data-t="'+light+'"]');
+            await p.evaluate(()=>{
+                window.inkWords=[];
+                const fill=CanvasRenderingContext2D.prototype.fillText;
+                CanvasRenderingContext2D.prototype.fillText=function(word,...args){
+                    if(this.canvas.width===3600 && this.canvas.height===1800) window.inkWords.push(word);
+                    return fill.call(this,word,...args);
+                };
+            });
+            await p.click('#print'); await p.waitForSelector('#proof[open]',{timeout:60000});
+            const alt=await p.getAttribute('#preview','alt'), words=await p.evaluate(()=>window.inkWords);
+            for(const name of names) assert.ok(alt.includes(name) && words.includes(name));
+            assert.ok(alt.includes(label) && words.some(t=>t.endsWith('·      '+label)),JSON.stringify(words));
+            assert.deepEqual(p.problems,[]);await p.context().close();
+        }
+    },
+    async 'a full tab does not block ink or export and a blank sheet discards the old proof'() {
+        const p=await open(phone,'aula/index.html?lang=en&modo=trazo');
+        await p.click('#take'); await p.waitForSelector('#simple:not([hidden])');
+        const line=async()=>{await p.focus('#paper'); await p.keyboard.press('Space'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space'); };
+        await line();
+        await p.waitForFunction(()=>!!sessionStorage.getItem('pleamar:aula:1'));
+        await p.click('#blank');
+        await p.waitForFunction(()=>sessionStorage.getItem('pleamar:aula:1')===null);
+        await p.evaluate(()=>{ Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}; });
+        await line();
+        await p.waitForFunction(()=>document.getElementById('status').textContent.includes('could not keep a copy'));
+        await p.click('#pair'); await p.waitForSelector('#out[open]');
+        assert.deepEqual(p.problems,[]);
+    },
     async 'phone: the three works, dragging with a finger, and the print'() {
         const p = await open(phone, 'index.html'), cdp = safari ? null : await p.context().newCDPSession(p);
         assert.ok(await fits(p));
