@@ -73,6 +73,24 @@ test('the classroom is up to date and complete in the three languages', () => {
     for (const file of ['guia.pdf', 'guide-en.pdf', 'guia-pt.pdf']) assert.ok(existsSync(url('aula/' + file)), file);
 });
 
+test('the printed guides lead to the class in their language, on both pages', () => {
+    for (const [file, lang] of [['guia.pdf', 'es'], ['guide-en.pdf', 'en'], ['guia-pt.pdf', 'pt']]) {
+        const links = [...readFileSync(url('aula/' + file), 'latin1').matchAll(/https:\/\/fedehostel7-sudo\.github\.io\/pleamar\/aula\/index\.html\?lang=(\w\w)/g)].map((m) => m[1]);
+        assert.deepEqual(links, [lang, lang, lang, lang], file);   // the words and the QR code, twice
+    }
+});
+
+test('the metal is called metal', () => {
+    for (const file of ['index.html', 'estampa.html', 'README.md', 'tools/words.mjs', 'tools/aula.html']) assert.doesNotMatch(read(file), /\bacero|\bsteel\b|\baço(?!\w)/i, file);
+    assert.match(page, /cobre y metal azulado/); assert.match(page, /copper and blue metal/); assert.match(page, /cobre e metal azulado/);
+});
+
+test('the copy of Taller is the version the README names', () => {
+    const v = read('README.md').match(/`taller\.html` is Taller ([\d.]+)/)[1];
+    assert.ok(read('taller.html').includes('<!-- Taller ' + v + ', built from')); assert.ok(read('taller.html').includes('<span id="version">Taller ' + v + '</span>'));
+    for (const lang of ['es', 'en', 'pt']) assert.ok(WORDS[lang].aboutP.includes('Taller ' + v));
+});
+
 test('credits travel with the code', () => {
     for (const file of ['taller.html', 'aula/index.html']) assert.match(read(file), /Copyright \(c\) 2017 David Li/);
     assert.match(read('LICENSE'), /2026 Federico Rodríguez Páez/);

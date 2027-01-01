@@ -4,7 +4,7 @@
 
 Three sculptures stand by the sea, cut to pieces. Turn them. From one single viewpoint the cuts meet and the shape is whole.
 
-<a href="https://fedehostel7-sudo.github.io/pleamar/?lang=en"><img src="docs/pleamar.jpg" width="720" alt="A ring of copper and blued steel above a stone platform in the water, at sunset. Its cuts have just met: alignment 100%."></a>
+<a href="https://fedehostel7-sudo.github.io/pleamar/?lang=en"><img src="docs/pleamar.jpg" width="720" alt="A ring of copper and blue metal above a stone platform in the water, at sunset. Its cuts have just met: alignment 100%."></a>
 
 *Pleamar* is Spanish for high tide. I weld iron sculptures, and a sculpture changes with every step you take around it. Here the step is your finger. The pieces exist only in the browser: the scene imagines a coast in Maldonado, Uruguay, and does not reproduce a real installation.
 
@@ -16,8 +16,8 @@ Free, no account, on a phone or a computer. It works with a finger, a mouse or t
 |---|---|
 | ![A cut sculpture that does not yet close](docs/start.jpg) | **[Pleamar](https://fedehostel7-sudo.github.io/pleamar/?lang=en).** Three works: *Órbita*, *Vaivén*, *Resaca*. When all three close you can keep a print of them, 3000 × 1500 pixels. English, Spanish, Portuguese. |
 | ![Three prints of the sculptures with a red sun](docs/print.jpg) | **[Print studio](https://fedehostel7-sudo.github.io/pleamar/estampa.html?lang=en).** Choose the angle of each sculpture and the light, morning, sunset or night, and take a triptych, 3600 × 1800 pixels. English, Spanish, Portuguese. |
-| ![The classroom, with the button to paint this view](docs/classroom.jpg) | **[Classroom](https://fedehostel7-sudo.github.io/pleamar/aula/?lang=en).** A 30-minute class in pairs: look for the gap between two pieces of metal, paint the gap first, compare. With a two-page guide for teachers to print, in [English](aula/guide-en.pdf), [Spanish](aula/guia.pdf) and [Portuguese](aula/guia-pt.pdf), like the class. |
-| | **[Taller](https://fedehostel7-sudo.github.io/pleamar/taller.html).** The oil and pastel studio, from [its own project](https://github.com/fedehostel7-sudo/taller). |
+| ![The classroom, with the button to paint this view](docs/classroom.jpg) | **[Classroom](https://fedehostel7-sudo.github.io/pleamar/aula/?lang=en).** A 30-minute class in pairs: look for the gap between two pieces of metal, paint the gap first, compare. With a two-page guide for teachers to print, which carries the link and a QR code to the class, in [English](aula/guide-en.pdf), [Spanish](aula/guia.pdf) and [Portuguese](aula/guia-pt.pdf), like the class. |
+| | **[Taller](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en).** The oil and pastel studio, from [its own project](https://github.com/fedehostel7-sudo/taller). |
 
 It has not been tried in a school yet. If you use it, [tell us how it went](https://github.com/fedehostel7-sudo/pleamar/issues/new).
 
@@ -35,7 +35,7 @@ npm test                      # geometry, words, links and privacy
 npm run test:browser          # solves the works and gives the class in a real browser (needs Playwright; add -- --webkit for Safari’s engine)
 ```
 
-`taller.html` is Taller 2.3.0 with one line of its configuration changed (`simple`). Update it by building Taller, not by editing it here. The classroom is one file that works offline: `npm run build` makes it from [`tools/aula.html`](tools/aula.html), [`tools/words.mjs`](tools/words.mjs), Pleamar and the same Taller.
+`taller.html` is Taller 2.3.1 with one line of its configuration changed (`simple`). Update it by building Taller, not by editing it here. The classroom is one file that works offline: `npm run build` makes it from [`tools/aula.html`](tools/aula.html), [`tools/words.mjs`](tools/words.mjs), Pleamar and the same Taller.
 
 ## Credits and licence
 
@@ -57,8 +57,8 @@ Gratis, sin cuenta, en el teléfono o en la computadora. Se usa con el dedo, el 
 
 - **[Pleamar](https://fedehostel7-sudo.github.io/pleamar/?lang=es).** Tres obras: *Órbita*, *Vaivén* y *Resaca*. Cuando las tres cierran, te llevás una lámina de 3000 × 1500 píxeles. Castellano, inglés y portugués.
 - **[Mesa de grabado](https://fedehostel7-sudo.github.io/pleamar/estampa.html?lang=es).** Elegís el ángulo de cada escultura y la luz, mañana, ocaso o noche, y sale un tríptico de 3600 × 1800 píxeles.
-- **[Aula](https://fedehostel7-sudo.github.io/pleamar/aula/?lang=es).** Una clase de 30 minutos en parejas: buscar el hueco entre dos piezas de metal, pintar primero el hueco y comparar. Con [guía de dos páginas para docentes](aula/guia.pdf). La clase y la guía están en castellano, inglés y portugués.
-- **[Taller](https://fedehostel7-sudo.github.io/pleamar/taller.html).** El taller de óleo y pastel, que tiene [su propio proyecto](https://github.com/fedehostel7-sudo/taller).
+- **[Aula](https://fedehostel7-sudo.github.io/pleamar/aula/?lang=es).** Una clase de 30 minutos en parejas: buscar el hueco entre dos piezas de metal, pintar primero el hueco y comparar. Con [guía de dos páginas para docentes](aula/guia.pdf), que lleva el enlace y un código QR a la clase. La clase y la guía están en castellano, inglés y portugués.
+- **[Taller](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es).** El taller de óleo y pastel, que tiene [su propio proyecto](https://github.com/fedehostel7-sudo/taller).
 
 Todavía no se probó en una escuela. Si la usás, [contanos cómo fue](https://github.com/fedehostel7-sudo/pleamar/issues/new).
 

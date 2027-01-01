@@ -372,7 +372,9 @@ function translate(){
  $('tabs').setAttribute('aria-label',wds.wall);$('wall').setAttribute('aria-label',wds.wall);
  faces.forEach(f=>f.show());selectWork(current);
 }
-$('lang').onchange=e=>{locale=e.target.value;translate()};
+// The chosen language stays in the address: a reload or a copied link opens in it.
+function keepLang(l){try{const u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(history.state,'',u)}catch{/* inside a frame there is no address to keep */}}
+$('lang').onchange=e=>{locale=e.target.value;keepLang(locale);translate()};
 $('print').onclick=async()=>{
  if(busy)return;
  busy=true;$('print').disabled=true;$('status').textContent=wds.wait;

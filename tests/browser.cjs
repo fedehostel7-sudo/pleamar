@@ -120,7 +120,57 @@ const tests = {
         const p = await open(phone, 'taller.html'); await p.waitForFunction(() => window.__tallerUI, null, { timeout: 30000 });
         assert.deepEqual(p.problems, []);
         const c = await browser.newContext(phone), q = await c.newPage(); await q.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-        await q.goto(base + 'taller.html'); assert.equal(await q.getAttribute('#trazo-alternativo', 'href'), 'aula/index.html?modo=trazo'); assert.ok(await q.isVisible('#trazo-alternativo'));
+        await q.goto(base + 'taller.html'); assert.equal(await q.locator('#trazo-alternativo').evaluate((a) => a.href), base + 'aula/index.html?modo=trazo&lang=en'); assert.ok(await q.isVisible('#trazo-alternativo'));
+    },
+    async 'the language chosen stays in the address, in the game and in the print studio'() {
+        const p = await open({ ...phone, locale: 'en-GB' }, 'index.html?lang=es&from=museum#x');
+        for (const lang of ['en', 'pt', 'es', 'en', 'pt']) { await p.click('#lang'); assert.equal(p.url(), base + 'index.html?lang=' + lang + '&from=museum#x'); }
+        await p.reload(); await p.waitForTimeout(300); assert.equal(await p.getAttribute('html', 'lang'), 'pt');
+        const other = await open({ ...phone, locale: 'es-UY' }, p.url().slice(base.length)); assert.equal(await other.getAttribute('html', 'lang'), 'pt', 'also in a browser that speaks another language');
+        const q = await open({ ...desk, locale: 'en-GB' }, 'estampa.html?lang=es');
+        for (const lang of ['pt', 'en', 'pt']) { await q.selectOption('#lang', lang); assert.equal(q.url(), base + 'estampa.html?lang=' + lang); }
+        await q.reload(); await q.waitForTimeout(300); assert.equal(await q.textContent('[data-t=title]'), 'Mesa de gravura'); assert.equal(await q.inputValue('#lang'), 'pt');
+        assert.deepEqual([...p.problems, ...other.problems, ...q.problems], []);
+    },
+    async 'the class is one tap away from the first screen'() {
+        for (const [width, height] of [[320, 568], [390, 664], [390, 844], [667, 375], [1280, 800]]) for (const [lang, word] of [['es', /^Aula( · 30 min)?$/], ['en', /^Class( · 30 min)?$/], ['pt', /^Aula( · 30 min)?$/]]) {
+            const p = await open({ viewport: { width, height } }, 'index.html?lang=' + lang), at = width + '×' + height + ' ' + lang;
+            assert.match((await p.locator('#aula').innerText()).replace(/\s+/g, ' '), word, at); assert.ok(await fits(p), at);
+            const all = await p.evaluate(() => ['aula', 'lang', 'info'].map((id) => document.getElementById(id).getBoundingClientRect().toJSON()).concat([(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('h1')); return r.getBoundingClientRect().toJSON(); })()]));
+            for (const r of all) assert.ok(r.left >= 0 && r.right <= width, at); assert.ok(all[0].height >= 44, at);
+            for (const r of all.slice(1)) assert.ok(all[0].right <= r.left || r.right <= all[0].left || all[0].bottom <= r.top || r.bottom <= all[0].top, at + ' overlaps');
+            assert.equal(await p.locator('#aula').evaluate((a) => a.href), base + 'aula/index.html?lang=' + lang);
+            if (width === 390 && height === 844) { await p.click('#aula'); await p.waitForSelector('#take:not([disabled])', { timeout: 20000 }); assert.equal(await p.getAttribute('html', 'lang'), lang); const game = p.frames().find((f) => f !== p.mainFrame()); assert.equal(await game.locator('#aula').count(), 0, 'inside the class there is no link to the class'); }
+            await p.context().close();
+        }
+    },
+    async 'changing the language in the class keeps the simple brush'() {
+        const simple = { es: /^Pintar con trazo simple/, en: /^Paint with the simple brush/, pt: /^Pintar com traço simples/ };
+        const change = async (p, to) => { await p.click('#help'); await Promise.all([p.waitForURL((u) => u.searchParams.get('lang') === to), p.click('#langs [lang=' + to + ']')]); await p.waitForSelector('#take:not([disabled])', { timeout: 20000 }); };
+        const starts = async (p, at) => { await p.click('#take'); await p.waitForSelector('#simple:not([hidden])', { timeout: 20000 }); assert.ok(!(await p.getAttribute('#paint', 'srcdoc')), at); };
+        for (const blind of [false, true]) for (const from of ['es', 'en', 'pt']) for (const to of ['es', 'en', 'pt'].filter((l) => l !== from)) {
+            const context = await browser.newContext({ ...phone, locale: 'fr-FR' }), p = await context.newPage(), at = from + ' → ' + to + (blind ? ', no WebGL' : '');
+            if (blind) await p.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : real.call(this, k, ...a); }; });
+            await p.goto(base + 'aula/index.html?modo=trazo&lang=' + from); await p.waitForSelector('#take:not([disabled])', { timeout: 20000 });
+            await change(p, to);
+            assert.equal(new URL(p.url()).searchParams.get('modo'), 'trazo', at); assert.ok(await p.evaluate(() => document.getElementById('lite').checked), at); assert.match(await p.textContent('#take'), simple[to], at);
+            await starts(p, at); await context.close();
+        }
+        const q = await open(phone, 'aula/index.html?lang=es'); await q.waitForSelector('#take:not([disabled])', { timeout: 20000 });
+        await q.click('#help'); await q.locator('details summary').first().click(); await q.check('#lite'); await q.click('#dismiss');   // ticked by hand
+        await change(q, 'pt'); assert.match(await q.textContent('#take'), simple.pt);
+        await q.click('#help'); await q.locator('details summary').first().click(); await q.uncheck('#lite'); await q.click('#dismiss');
+        await change(q, 'en'); assert.match(await q.textContent('#take'), /^Paint this view/); assert.equal(new URL(q.url()).searchParams.get('modo'), null, 'and unticked too');
+        assert.deepEqual(q.problems, []);
+    },
+    async 'from a folder, with no connection and no WebGL, Taller leads to the class'() {
+        const { pathToFileURL } = require('node:url'), context = await browser.newContext({ ...phone, locale: 'en-GB' }), p = await context.newPage(), outside = [];
+        p.on('request', (r) => { if (!/^(file|blob|data|about):/.test(r.url())) outside.push(r.url()); });
+        if (!safari) await context.setOffline(true);   // WebKit offline does not open files either; there, outside stays empty
+        await p.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : real.call(this, k, ...a); }; });
+        await p.goto(pathToFileURL(path.join(root, 'taller.html')).href + '?lang=pt'); await p.click('#trazo-alternativo');
+        await p.waitForSelector('#take:not([disabled])', { timeout: 20000 }); assert.equal(await p.getAttribute('html', 'lang'), 'pt'); assert.match(await p.textContent('#take'), /^Pintar com traço simples/);
+        await p.click('#take'); await p.waitForSelector('#simple:not([hidden])', { timeout: 20000 }); assert.deepEqual(outside, []);
     }
 };
 (async () => {
