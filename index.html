@@ -185,18 +185,39 @@ canvas{touch-action:pinch-zoom}
  header .tools,header button{pointer-events:auto}
 }
 
-#aula{color:#102f3b;font-size:.92rem;font-weight:550;white-space:nowrap;min-height:44px;padding:0 6px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#102f3b80;pointer-events:auto}
+#studioLink,#aula{color:#102f3b;font-size:.92rem;font-weight:550;white-space:nowrap;min-height:44px;padding:0 6px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#102f3b80;pointer-events:auto}
 #aula span{white-space:pre}
-#aula:hover{text-decoration-color:currentColor}
+#studioLink:hover,#aula:hover{text-decoration-color:currentColor}
 @media(max-width:480px){#by{white-space:nowrap}}
 @media(max-width:410px){.tools{gap:4px}#aula{padding:0 2px}#aula span{display:none}}
+@media(max-width:570px){
+ header .tools{gap:5px}
+ header .tools a{font-size:.85rem;padding-inline:3px}
+ #aula span{display:none}
+}
+@media(max-width:385px){
+ header>div:first-child{flex-basis:106px;min-width:0}
+ header h1{font-size:clamp(26px,8.65vw,33px)}
+ header .tools{gap:2px}
+ header .tools a{font-size:.8rem;padding-inline:2px}
+ #by{font-size:10px}
+ #top:has(#studioLink) #by{white-space:nowrap}
+}
+@media(max-width:570px){
+ #top:has(#studioLink){row-gap:15px}
+}
+@media(max-width:360px){
+ #top:has(#studioLink)>div:first-child{flex-basis:100%}
+ #top .tools:has(#studioLink){width:100%;justify-content:space-between}
+ #top:has(#studioLink) #by{white-space:nowrap;font-size:12px}
+}
 #about a{color:inherit;display:inline-block;padding:11px 0}
 #about .credit{padding-top:.75em;border-top:1px solid #17394580;font-size:.95rem;line-height:1.4}
 </style></head>
 <body><noscript>Para jugar, activá JavaScript. / Please enable JavaScript to play. / Ative o JavaScript para jogar.</noscript>
 <canvas tabindex="0" role="application" aria-describedby="prompt keys stage" id="scene"></canvas>
 <header id="top"><div><h1>Pleamar</h1><p id="by">Federico Rodríguez Páez · La Barra, UY</p></div>
-<div class="tools"><a id="aula" href="aula/index.html">Aula<span> · 30 min</span></a><button id="lang">ES</button><button class="help" id="info">i</button></div></header>
+<div class="tools"><a id="studioLink" href="estampa.html">Estampa</a><a id="aula" href="aula/index.html">Aula<span> · 30 min</span></a><button id="lang">ES</button><button class="help" id="info">i</button></div></header>
 <div id="dock"><div class="corner"><p id="prompt" aria-live="polite"></p>
 <div id="nudges" role="group" hidden><button id="left">◀</button><button id="right">▶</button><button id="up">▲</button><button id="down">▼</button></div></div>
 <footer>
@@ -481,7 +502,7 @@ function ui(){
  $('poster').hidden=!(win&&level===2);$('nudges').hidden=!guide||win;
  const items={lang:lang.toUpperCase(),stage,name:w[14+level],label:w[1],pct:p+'%',hint:w[3],go:w[level===2?5:4],poster:folioCopy[lang][0],prompt:win?w[level===2?7:6]:guide?direction(ax,ay,lang):w[p>=87?19:2],abouttitle:w[9],a1:w[10],a2:w[11],a3:w[12],close:w[13],keys:extra[4]};
  const rooms={es:['Mesa de grabado','Aula'],en:['Print studio','Classroom'],pt:['Mesa de gravura','Aula']}[lang];
- items.toPrint=rooms[0];items.toClass=rooms[1];$('toPrint').href='estampa.html?lang='+lang;$('toClass').href='aula/index.html?lang='+lang;$('toTaller').href='taller.html?lang='+lang;$('aula').href=$('toClass').href;$('aula').firstChild.nodeValue=lang==='en'?'Class':'Aula';$('aula').setAttribute('aria-label',{es:'Aula: una clase de 30 minutos',en:'Class: 30 minutes, for the classroom',pt:'Aula: uma aula de 30 minutos'}[lang]);
+ $('studioLink').href='estampa.html?lang='+lang;$('studioLink').textContent={es:'Estampa',en:'Print',pt:'Gravura'}[lang];$('studioLink').setAttribute('aria-label',rooms[0]);items.toPrint=rooms[0];items.toClass=rooms[1];$('toPrint').href='estampa.html?lang='+lang;$('toClass').href='aula/index.html?lang='+lang;$('toTaller').href='taller.html?lang='+lang;$('aula').href=$('toClass').href;$('aula').firstChild.nodeValue=lang==='en'?'Class':'Aula';$('aula').setAttribute('aria-label',{es:'Aula: una clase de 30 minutos',en:'Class: 30 minutes, for the classroom',pt:'Aula: uma aula de 30 minutos'}[lang]);
  for(const [id,txt] of Object.entries(items))if($(id).textContent!==txt)$(id).textContent=txt;
  const labels={lang:extra[0],nudges:extra[1],scene:w[17]+' · '+w[14+level],reset:w[8],info:w[9],meter:w[1]};
  for(const [id,[dx,dy]] of Object.entries(steps))labels[id]=direction(-dx,-dy,lang);

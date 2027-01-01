@@ -74,7 +74,7 @@ dialog footer{margin-top:16px;flex-wrap:wrap}
  #tools label,#tools button{font-size:13px}#tools button{padding:6px 9px}
  #brush{flex-wrap:wrap;gap:0 7px}#palette button{width:32px}
  #palette button::after{width:21px;height:21px}
- #custom{font-size:0!important;gap:0!important}input[type=range]{width:70px}
+ #custom{gap:0!important}#custom>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}input[type=range]{width:70px}
  #note{font-size:12px;margin:6px auto}#paintzone{margin:0 7px 7px}
 }
 @media(max-width:405px){#actions{gap:3px}button,.btn{font-size:13px;padding:7px}#palette button{width:29px}#identity svg{width:28px}}
@@ -84,7 +84,7 @@ dialog footer{margin-top:16px;flex-wrap:wrap}
  #note{font-size:12px;margin:4px auto}#tools{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom));gap:0 10px}
  #tools label,#tools button{font-size:12px}#tools button{padding:5px}#palette button{width:30px}
  #palette button::after{width:21px;height:21px}#brush,.group{gap:4px}
- #custom{font-size:0!important;gap:0!important}input[type=range]{width:64px}
+ #custom{gap:0!important}#custom>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}input[type=range]{width:64px}
  #paintzone{margin-bottom:6px;min-height:144px}
 }
 #tools #palette button{padding:0}
@@ -121,11 +121,35 @@ dialog footer{margin-top:16px;flex-wrap:wrap}
 @media(max-height:520px) and (orientation:landscape){
  body:has(#paint:not(.off)) #status{top:calc(63px + env(safe-area-inset-top));max-width:40vw}
 }
+#opening:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:16px;padding:18px;text-align:center;z-index:99;background:var(--ivory)}
+#opening b{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--rust)}
+#opening strong{font:400 clamp(29px,6vw,56px)/1.1 Georgia,serif}
 </style>
 </head>
 <body>
 <noscript>Abrí este archivo en un navegador con JavaScript para usar el taller. / This class needs JavaScript. / Esta aula precisa de JavaScript.</noscript>
-<div id="studio">
+<div id="opening" hidden role="status"><b>Montepilatus</b><strong></strong><span></span><button hidden></button></div>
+<script>
+const el = id => document.getElementById(id);
+const opening = el('opening'), retry = opening.querySelector('button');
+const loadingText = {
+    es: ['Del metal al cuadro', 'Abriendo la clase…', 'Preparando el trazo simple…', 'Volver a intentar'],
+    en: ['From metal to painting', 'Opening the class…', 'Preparing the simple brush…', 'Try again'],
+    pt: ['Do metal ao quadro', 'Abrindo a aula…', 'Preparando o traço simples…', 'Tentar novamente']
+};
+const params = new URLSearchParams(location.search);
+const early = [params.get('lang'), navigator.language.slice(0,2)].find(k => Object.hasOwn(loadingText,k)) || 'es';
+const simpleStart = location.hash === '#trazo' || params.get('modo') === 'trazo';
+document.documentElement.lang = early;
+document.title = loadingText[early][0] + ' · Montepilatus';
+opening.querySelector('strong').textContent = loadingText[early][0];
+opening.querySelector('span').textContent = loadingText[early][simpleStart ? 2 : 1];
+retry.textContent = loadingText[early][3];
+retry.onclick = () => location.reload();
+opening.hidden = false;   // it covers the studio: hiding that instead would stop the frames inside it in Chrome, and the class would never open
+const loadingTimer = setTimeout(() => { retry.hidden = false; }, 15000);
+</script>
+<div id="studio" inert>
 <header>
 <div id="identity"><svg viewBox="0 0 38 38" width="35" height="35" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 6v26h13V6zM22 6v26h13V6zM3 24l13-12M22 26l13-12"/></svg><span id="brand">Montepilatus</span></div>
 <span id="step" data-t="title">Del metal al cuadro</span>
@@ -175,15 +199,16 @@ dialog footer{margin-top:16px;flex-wrap:wrap}
 <li data-t="s2"><b>Pintá el vacío · 20 min</b> Elegí «Pintar esta vista» o «Pintar con trazo simple». Seguí una curva con la mirada. Pintá primero el espacio que deja y después el metal que lo rodea. En óleo o pastel, tocá el modelo para ampliarlo. «Menú» permite volver a mostrarlo y calcar.</li>
 <li data-t="s3"><b>Compará · 5 min</b> Abrí «Ver díptico» y fijate dónde parece pesar más el metal. Descargá la lámina y la pintura que quieras conservar.</li>
 </ol>
-<p data-t="keep">Volver al juego conserva la pintura. Al elegir otro ángulo solo cambia el modelo. Si cerrás o recargás se pierde el trabajo sin descargar.</p>
+<p data-t="keep">Al cambiar de ángulo se conserva la pintura. Al recargar, podés retomar la última copia como trazo simple si la pestaña permite guardar.</p>
+<p><button id="finishClass" data-t="finishClass">Terminar clase y borrar la copia</button> <span id="clearStatus" role="status"></span></p>
 <p><a id="sheet" href="guia.pdf" target="_blank" rel="noopener" data-t="sheet">Guía para docentes, dos páginas para imprimir (PDF)</a></p>
 <details><summary data-t="simpleT">Trazo simple y controles de teclado</summary>
 <p data-t="simpleP">Sin WebGL compatible, podés dibujar con tintas planas. Usá «Calcar» para ver la guía o «Modelo» para tenerla al lado. Con la hoja enfocada, mové el puntero con las flechas. La barra espaciadora empieza y termina un trazo. Mayús afina el movimiento.</p>
 <p id="prefer"><label><input type="checkbox" id="lite"> <span data-t="lite">Usar trazo simple desde el inicio</span></label></p>
 </details>
 <details><summary data-t="aboutT">Autoría y privacidad</summary>
-<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.3.1 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
-<p data-t="private">Las imágenes quedan en la memoria de esta pestaña. Si se interrumpe el motor gráfico, se intenta recuperar la última copia disponible en trazo simple. Los últimos trazos pueden perderse. Solo las descargas se guardan como archivos.</p>
+<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.3.2 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
+<p data-t="private">La copia queda en esta pestaña. Incluye la vista y la pintura en una sola capa, sin historial. Pueden faltar los últimos trazos. Descargá antes de cerrar. Para compartir el aparato, terminá la clase y borrá la copia.</p>
 <pre>MIT License
 
 Copyright (c) 2026 Federico Rodríguez Páez (https://federicorodriguezpaez.com)
@@ -208,6 +233,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 <footer><button class="pri" id="dismiss" data-t="dismiss">Volver a la obra</button></footer>
 </dialog>
+<dialog id="confirmEnd" aria-labelledby="finishTitle" aria-describedby="finishHelp">
+<h2 id="finishTitle" data-t="finishTitle"></h2><p id="finishHelp" data-t="finishHelp"></p>
+<footer><button id="stay" class="pri" data-t="stay"></button><button id="erase" data-t="erase"></button></footer>
+</dialog>
+<dialog id="recoverDraft" aria-labelledby="draftTitle" aria-describedby="draftHelp">
+<h2 id="draftTitle" data-t="draftTitle">¿Retomás la pintura?</h2>
+<p id="draftHelp" data-t="draftHelp"></p>
+<footer><button id="resumeDraft" class="pri" data-t="resumeDraft">Retomar con trazo simple</button><button id="discardDraft" data-t="discardDraft">Borrar copia y empezar de cero</button></footer>
+</dialog>
 <dialog id="out" aria-labelledby="saved">
 <h2 id="saved" tabindex="-1" data-t="saved">Tu díptico</h2>
 <img id="preview" alt="Tu ángulo de Pleamar a la izquierda y tu pintura a la derecha" data-alt="aPair">
@@ -215,6 +249,11 @@ SOFTWARE.</pre></details>
 <p id="sizeOut" data-t="size">2400 × 1500 px. En el teléfono también podés mantener apretada la lámina.</p>
 </dialog>
 <div role="status" aria-live="polite" id="status"></div>
+<script>
+{{WORDS}}
+el('lite').checked = simpleStart;
+el('take').firstChild.nodeValue = simpleStart ? t.takeSimple : t.take;
+</script>
 <script type="text/plain" id="srcGame">{{GAME}}</script>
 <script type="text/plain" id="srcTaller">{{TALLER}}</script>
 <script>
@@ -280,7 +319,7 @@ function trazo(el, say) {
                 baseUsed = false;
             }
         }
-        buttons();
+        buttons(); inkChanged();
     }
     function begin(id) { active = { id, points:[], ink:el('ink').value, width:+el('size').value }; }
     function append(x,y) {
@@ -371,14 +410,14 @@ function trazo(el, say) {
         const line = undo.pop();
         size -= line?.points.length || 0;
         redo.push(line);
-        refresh();
+        refresh(); inkChanged();
     };
     el('redo').onclick = () => {
         if (active || !redo.length) return;
         const line = redo.pop();
         size += line?.points.length || 0;
         undo.push(line);
-        refresh();
+        refresh(); inkChanged();
     };
     el('blank').onclick = () => {
         if (active || !hasInk()) return;
@@ -413,6 +452,12 @@ function trazo(el, say) {
             refresh();
         },
         finish,
+        proof() {
+            if (!hasInk()) return '';
+            const out = layers();
+            render(out.getContext('2d'),false);
+            return out.toDataURL('image/png');
+        },
         async export() {
             finish();
             if (!hasInk()) throw Error(t.eStroke);
@@ -423,14 +468,118 @@ function trazo(el, say) {
     };
 }
 
-const el = id => document.getElementById(id);
-{{WORDS}}
+
 const game = el('game'), paint = el('paint');
 const decode = id => new TextDecoder().decode(Uint8Array.from(atob(el(id).textContent), s => s.charCodeAt(0)));
 const isPNG = value => value instanceof Blob && value.size > 0 && value.type === 'image/png';
 let mode = 'play', engine = 'idle', loading, checkpoint, simple;
 let model, source, serial = 0, inflight, timer, working = false;
 const lite = el('lite');
+
+// One flat proof and its reference per tab. Never put the drawing in a URL.
+// The user decides whether to reopen it. No automatic replay on a shared device.
+const draftKey = 'pleamar:aula:1';
+let flatArt = '', storedModel = '', pendingInk, generation = 0, stopped = false;
+function dropDraft() {
+    try { sessionStorage.removeItem(draftKey); return sessionStorage.getItem(draftKey) === null; }
+    catch { return false; }
+}
+function noDraft() {
+    dropDraft();
+    say(t.noDraft);
+}
+function commitDraft() {
+    if (stopped || !model || !flatArt) return;
+    try {
+        if (!storedModel) {
+            const c = Object.assign(document.createElement('canvas'), {width:1500, height:1000});
+            c.getContext('2d').drawImage(model,0,0,c.width,c.height);
+            storedModel = c.toDataURL('image/png');
+        }
+        sessionStorage.setItem(draftKey,JSON.stringify({art:flatArt,view:storedModel,title:model.alt}));
+    } catch { noDraft(); }
+}
+function saveFlat() {
+    clearTimeout(pendingInk);
+    pendingInk = null;
+    if (engine !== 'simple' || !simple || stopped) return;
+    ++generation;
+    try {
+        flatArt = simple.proof();
+        if (!flatArt) dropDraft(); else commitDraft();
+    } catch { noDraft(); }
+}
+function inkChanged() {
+    clearTimeout(pendingInk);
+    pendingInk = setTimeout(saveFlat,180);
+}
+function saveOil(blob) {
+    const ticket = ++generation;
+    if (stopped) return;
+    if (!blob) { flatArt = ''; dropDraft(); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+        if (ticket !== generation || stopped) return;
+        flatArt = reader.result;
+        commitDraft();
+    };
+    reader.onerror = () => { if (ticket === generation) noDraft(); };
+    reader.readAsDataURL(blob);
+}
+function flushInk() {
+    if (engine === 'simple' && simple && !stopped) {
+        simple.finish();
+        if (pendingInk) saveFlat();
+    }
+}
+addEventListener('pagehide',flushInk);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) flushInk(); });
+function proofImage(url) {
+    if (typeof url !== 'string' || !url.startsWith('data:image/png;base64,')) throw Error(t.noDraft);
+    const img = new Image(); img.src = url;
+    return img.decode().then(()=>img);
+}
+function offerDraft() {
+    const dialog = el('recoverDraft');
+    if (dialog.open || engine !== 'idle') return;
+    let item;
+    try { item = JSON.parse(sessionStorage.getItem(draftKey)); } catch { return; }
+    if (!item) return;
+    const skip = () => {
+        if (!dropDraft()) { el('draftHelp').textContent=t.eraseFail; return; }
+        item=null; dialog.close(); el('take').focus();
+    };
+    el('discardDraft').onclick = skip;
+    dialog.oncancel = e => { e.preventDefault(); };
+    el('resumeDraft').onclick = async () => {
+        lock(true);
+        el('discardDraft').disabled = el('resumeDraft').disabled = true;
+        try {
+            const [view, art] = await Promise.all([proofImage(item.view),proofImage(item.art)]);
+            model = view; model.alt = String(item.title || 'Pleamar').slice(0,80);
+            storedModel = item.view; flatArt = item.art; item=null;
+            engine = 'simple'; label();
+            el('prefer').hidden = el('langs').hidden = true;
+            dialog.close();
+            where('simple');
+            simple.recover(art);
+            say(t.resumed);
+        } catch {
+            dropDraft(); dialog.close(); say(t.noDraft);
+        } finally {
+            el('discardDraft').disabled = el('resumeDraft').disabled = false;
+            lock(false);
+        }
+    };
+    dialog.showModal();
+}
+el('finishClass').onclick = () => { el('confirmEnd').showModal(); el('stay').focus(); };
+el('stay').onclick = () => el('confirmEnd').close();
+el('erase').onclick = () => {
+    el('confirmEnd').close();
+    if (!dropDraft()) { el('clearStatus').textContent=t.eraseFail; return; }
+    stopped = true; ++generation; clearTimeout(pendingInk); location.reload();
+};
 
 function say(text) {
     clearTimeout(timer);
@@ -440,18 +589,26 @@ function say(text) {
 function label() {
     el('take').firstChild.nodeValue = (engine === 'simple' || lite.checked) ? t.takeSimple : t.take;
 }
-lite.checked = location.hash === '#trazo' || new URLSearchParams(location.search).get('modo') === 'trazo';
+function selectedURL() {
+    const u = new URL(location.href);
+    if (lite.checked) u.searchParams.set('modo', 'trazo'); else u.searchParams.delete('modo');
+    if (u.hash === '#trazo') u.hash = '';
+    return u;
+}
 // Another language is another address: it carries the simple brush along, chosen by link or by hand.
 function links() {
     for (const a of el('langs').children) {
-        const u = new URL(location.href);
+        const u = selectedURL();
         u.searchParams.set('lang', a.lang);
-        if (lite.checked) u.searchParams.set('modo', 'trazo'); else u.searchParams.delete('modo');
-        u.hash = '';
         a.href = u.href;
     }
 }
-lite.onchange = () => { label(); links(); };
+lite.onchange = () => {
+    try { history.replaceState(history.state, '', selectedURL().href); }
+    catch { /* A local file can disallow changes to its URL. */ }
+    label();
+    links();
+};
 label();
 links();
 
@@ -528,9 +685,10 @@ async function choose() {
     if (!isPNG(d.imagen)) throw Error(t.eCopy);
     const next = await imageOf(d.imagen);
     next.alt = d.titulo;
-    if (model) URL.revokeObjectURL(model.src);
+    if (model?.src.startsWith('blob:')) URL.revokeObjectURL(model.src);
     source = d.imagen;
-    model = next;
+    model = next; storedModel = '';
+    if (flatArt) commitDraft();
     el('prefer').hidden = el('langs').hidden = true;
     const previous = engine;
     engine = await autoEngine();
@@ -574,7 +732,14 @@ window.addEventListener('message', e => {
     const d = e.data;
     if (!d || typeof d !== 'object') return;
     if (e.source === game.contentWindow) {
-        if (d.clase === 'lista') { el('take').disabled = false; return; }
+        if (d.clase === 'lista') {
+            clearTimeout(loadingTimer);
+            opening.remove();
+            el('studio').inert = false;
+            el('take').disabled = false;
+            offerDraft();
+            return;
+        }
     } else if (e.source === paint.contentWindow) {
         if (d.clase === 'taller') { loading?.('paint'); return; }
         if (d.clase === 'simple') { loading?.('simple'); return; }
@@ -584,7 +749,7 @@ window.addEventListener('message', e => {
             return;
         }
         if (d.clase === 'respaldo') {
-            if (engine === 'paint' && (d.imagen === null || isPNG(d.imagen))) checkpoint = d.imagen;
+            if (engine === 'paint' && (d.imagen === null || isPNG(d.imagen))) { checkpoint = d.imagen; saveOil(checkpoint); }
             return;
         }
     } else return;
@@ -630,6 +795,7 @@ function release() {
 async function compare() {
     const art = mode === 'simple' ? await simple.export() : (await call(paint,'exportar','cuadro')).imagen;
     if (!isPNG(art)) throw Error(t.ePaint);
+    if (mode === 'paint') saveOil(art); else flushInk();
     const right = await imageOf(art);
     el('art').href = right.src;
     try {

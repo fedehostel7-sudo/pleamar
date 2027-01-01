@@ -279,11 +279,11 @@ function sheet(views,pal,width){
  }
  g.scale(width/3600,width/3600);g.fillStyle='#172d32';g.font='italic 76px Georgia,serif';g.fillText('Pleamar',left*3600/width,128);
  g.font='32px Arial,sans-serif';g.textAlign='right';g.fillText('MONTEPILATUS     /     LA BARRA, URUGUAY',3600-left*3600/width,118);
- for(let k=0;k<3;k++){let x=(left+(gap+panel)*k)*3600/width;g.textAlign='left';g.font='italic 49px Georgia,serif';g.fillText(['Órbita','Vaivén','Resaca'][k],x,1619);
+ for(let k=0;k<3;k++){let x=(left+(gap+panel)*k)*3600/width;g.textAlign='left';g.font='italic 49px Georgia,serif';g.fillText(works[k],x,1619);
  g.textAlign='right';g.font='31px monospace';g.fillText(mark(views[k]),x+panel*3600/width,1617)}
  g.lineWidth=1.5;g.beginPath();g.moveTo(147,1667);g.lineTo(3453,1667);g.strokeStyle='#515f60';g.stroke();
  g.textAlign='left';g.font='32px Arial,sans-serif';g.fillText('Federico Rodríguez Páez',147,1730);
- g.textAlign='right';g.fillText('I      /      II      /      III      ·      '+['Mañana','Ocaso','Noche'][pal],3453,1730);
+ g.textAlign='right';g.fillText('I      /      II      /      III      ·      '+[wds.morning,wds.sunset,wds.night][pal],3453,1730);
  return out;
 }
 function mark(v){return v.map(n=>(n*180/PI).toFixed(1)+'°').join('   /   ')}
@@ -297,7 +297,9 @@ const words={
 let locale=new URLSearchParams(location.search).get('lang')||navigator.language.slice(0,2);
 if(!Object.hasOwn(words,locale))locale='es';
 let wds=words[locale],current=0,light=0,download=null,busy=false;
-const works=['Órbita','Vaivén','Resaca'],initial=[[.30,-.28],[.045,-.09],[-.49,.35]],views=initial.map(x=>x.slice());
+const titles={es:['Órbita','Vaivén','Resaca'],en:['Orbit','Sway','Backwash'],pt:['Órbita','Balanço','Ressaca']};
+let works=titles[locale];
+const initial=[[.30,-.28],[.045,-.09],[-.49,.35]],views=initial.map(x=>x.slice());
 const strip=[...$('tabs').children],inks=[...document.querySelectorAll('.options button')];
 const faces=works.map((name,k)=>{
  const fig=document.createElement('figure'),face=document.createElement('canvas'),caption=document.createElement('figcaption');
@@ -308,12 +310,12 @@ const faces=works.map((name,k)=>{
  function show(quick=false){
   if(!background)background=skyEtching(k,light,face.width);
   drawImpression(k,light,views[k],face,background,quick);
-  caption.lastChild.textContent=mark(views[k]);face.setAttribute('aria-label',wds.rotate+' '+name+' · '+mark(views[k]));
+  caption.lastChild.textContent=mark(views[k]);face.setAttribute('aria-label',wds.rotate+' '+works[k]+' · '+mark(views[k]));
  }
  function change(x,y,fast=false){
   views[k]=[cap(x,-1.45,1.45),cap(y,-1,1)];
   if(fast){if(!frame)frame=requestAnimationFrame(()=>{frame=0;show(true)})}
-  else{cancelAnimationFrame(frame);frame=0;show();printPos();$('status').textContent=name+' · '+mark(views[k])}
+  else{cancelAnimationFrame(frame);frame=0;show();printPos();$('status').textContent=works[k]+' · '+mark(views[k])}
  }
  face.addEventListener('focus',()=>selectWork(k));
  face.addEventListener('pointerdown',e=>{
@@ -370,7 +372,8 @@ function translate(){
  document.documentElement.lang=locale;wds=words[locale];document.title='Pleamar · '+wds.title;$('lang').value=locale;$('lang').setAttribute('aria-label',wds.lang);
  for(const el of document.querySelectorAll('[data-t]'))el.textContent=wds[el.dataset.t];
  $('tabs').setAttribute('aria-label',wds.wall);$('wall').setAttribute('aria-label',wds.wall);
- faces.forEach(f=>f.show());selectWork(current);
+ works=titles[locale];
+ faces.forEach((f,k)=>{strip[k].textContent=works[k];f.fig.querySelector('em').textContent=works[k];f.show()});selectWork(current);
 }
 // The chosen language stays in the address: a reload or a copied link opens in it.
 function keepLang(l){try{const u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(history.state,'',u)}catch{/* inside a frame there is no address to keep */}}
