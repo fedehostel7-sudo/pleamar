@@ -95,3 +95,14 @@ test('credits travel with the code', () => {
     for (const file of ['taller.html', 'aula/index.html']) assert.match(read(file), /Copyright \(c\) 2017 David Li/);
     assert.match(read('LICENSE'), /2026 Federico Rodríguez Páez/);
 });
+
+test('the classroom game has no standalone routes or device-mode references left',()=>{
+    const encoded=read('aula/index.html').match(/id="srcGame">([^<]+)</);
+    assert.ok(encoded);
+    const game=Buffer.from(encoded[1],'base64').toString('utf8');
+    const js=game.match(/<script>([\s\S]+)<\/script>/)[1];
+    assert.doesNotMatch(js,/\btablet\b|\$\('(toClass|toTaller|studioLink|crear|toPrint)'\)|setupRelay\(/);
+    assert.match(js,/clase:'modelo',titulo,imagen,id,pose/);
+    assert.match(js,/e.data.clase==='situar'/);
+    assert.doesNotThrow(()=>new vm.Script(js));
+});

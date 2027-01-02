@@ -5,6 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; frame-src 'self' about:; base-uri 'none'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pleamar · Aula · Federico Rodríguez Páez">
+<meta property="og:description" content="Una clase de treinta minutos. Dos personas pintan el hueco entre dos piezas.">
+<meta property="og:url" content="https://fedehostel7-sudo.github.io/pleamar/aula/index.html">
+<meta property="og:image" content="https://fedehostel7-sudo.github.io/pleamar/docs/pleamar-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una escultura abierta frente al mar.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Del metal al cuadro · Aula Montepilatus</title>
 <meta name="description" content="Una clase de 30 minutos en parejas: girar una escultura, pintar primero el hueco y comparar. / A 30-minute class in pairs. / Uma aula de 30 minutos em duplas.">
 <link rel="canonical" href="https://fedehostel7-sudo.github.io/pleamar/aula/">
@@ -29,9 +38,9 @@ header{display:flex;align-items:center;gap:19px;padding:calc(env(safe-area-inset
 #help{border:0;text-decoration:underline;text-underline-offset:4px}
 #actions{margin-left:auto;flex-wrap:wrap}
 #take span{font-size:18px;margin-left:8px}
-main{position:relative;flex:1}
+main{position:relative;flex:1;overflow:clip}
 iframe,#simple{position:absolute;inset:0;border:0;width:100%;height:100%}
-.off{visibility:hidden;pointer-events:none}
+.off{opacity:0;pointer-events:none}
 #simple{display:flex;flex-direction:column;background:#e7e3d7;overflow:auto}
 #paintzone{position:relative;flex:1;min-height:168px;display:grid;place-items:center;margin:0 12px 14px}
 #paper{display:block;touch-action:none;box-shadow:0 2px 18px #393c3926;background:#fdfbf5;cursor:crosshair;position:absolute}
@@ -51,6 +60,8 @@ input[type=color]{width:40px;height:38px;border:1px solid var(--edge);padding:2p
 input[type=checkbox]{width:18px;height:18px}
 #note{font-size:14px;text-align:center;margin:10px auto;padding:0 12px}
 dialog{padding:clamp(18px,4vw,39px);width:min(94vw,660px);max-height:92vh;max-height:92dvh;background:var(--ivory);color:var(--ink);border:0;box-shadow:0 16px 60px #07131940;overscroll-behavior:contain}
+body:has(dialog[open]) main iframe{pointer-events:none}
+#guide #langs a{min-height:44px;touch-action:manipulation;padding-block:11px}
 dialog::backdrop{background:#0b1f29ac}
 h1,h2{margin:0;font:normal clamp(32px,4vw,51px)/1.03 Georgia,serif;letter-spacing:-.04em;text-wrap:balance;outline:none!important}
 h2{font-size:32px}.kicker{color:var(--rust);margin:0 0 14px}
@@ -207,7 +218,7 @@ const loadingTimer = setTimeout(() => { retry.hidden = false; }, 15000);
 <p id="prefer"><label><input type="checkbox" id="lite"> <span data-t="lite">Usar trazo simple desde el inicio</span></label></p>
 </details>
 <details><summary data-t="aboutT">Autoría y privacidad</summary>
-<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.3.2 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
+<p data-t="aboutP">Federico Rodríguez Páez · Montepilatus. Esta clase integra Pleamar y Taller 2.5.0 con asistencia de Codex. Las esculturas son digitales. El óleo usa Fluid Paint, de David Li. La licencia que sigue corresponde al código de Taller y su motor.</p>
 <p data-t="private">La copia queda en esta pestaña. Incluye la vista y la pintura en una sola capa, sin historial. Pueden faltar los últimos trazos. Descargá antes de cerrar. Para compartir el aparato, terminá la clase y borrá la copia.</p>
 <pre>MIT License
 
@@ -246,6 +257,7 @@ SOFTWARE.</pre></details>
 <h2 id="saved" tabindex="-1" data-t="saved">Tu díptico</h2>
 <img id="preview" alt="Tu ángulo de Pleamar a la izquierda y tu pintura a la derecha" data-alt="aPair">
 <footer><a class="pri btn" id="down" download="Montepilatus-Diptico.png" data-t="download">Descargar PNG</a><a id="art" class="btn" download="Mi-pintura.png" data-t="only">Solo la pintura</a><button id="return" data-t="more">Seguir pintando</button></footer>
+<p id="copyNotice" role="status"></p>
 <p id="sizeOut" data-t="size">2400 × 1500 px. En el teléfono también podés mantener apretada la lámina.</p>
 </dialog>
 <div role="status" aria-live="polite" id="status"></div>
@@ -470,33 +482,69 @@ function trazo(el, say) {
 
 
 const game = el('game'), paint = el('paint');
+// An isolated frame may receive physical pixels instead of CSS pixels under
+// device emulation. Compare both axes, never guess from a browser name.
+function fitFrame(frame, d) {
+    const box = frame.parentElement;
+    const density = devicePixelRatio || 1;
+    if (!(d.width > 0 && d.height > 0)) return;
+    const matches = k => Math.abs(d.width * k - frame.clientWidth) <= 2 &&
+        Math.abs(d.height * k - frame.clientHeight) <= 2;
+    const ratio = matches(1) ? 1 : density <= 5 && matches(density) ? density : 0;
+    if (!ratio || box.clientWidth === 0) return;
+    const size = (100 * ratio) + '%';
+    if (frame.style.width !== size) frame.style.width = frame.style.height = size;
+}
 const decode = id => new TextDecoder().decode(Uint8Array.from(atob(el(id).textContent), s => s.charCodeAt(0)));
 const isPNG = value => value instanceof Blob && value.size > 0 && value.type === 'image/png';
 let mode = 'play', engine = 'idle', loading, checkpoint, simple;
 let model, source, serial = 0, inflight, timer, working = false;
 const lite = el('lite');
 
-// One flat proof and its reference per tab. Never put the drawing in a URL.
+// One editable class with a flat fallback and reference per tab. Never put the drawing in a URL.
 // The user decides whether to reopen it. No automatic replay on a shared device.
+let modelPose=null, oilCopy=null, restoring=null, nativeReady=false;
 const draftKey = 'pleamar:aula:1';
 let flatArt = '', storedModel = '', pendingInk, generation = 0, stopped = false;
 function dropDraft() {
+    if (sharedClass) return true;
     try { sessionStorage.removeItem(draftKey); return sessionStorage.getItem(draftKey) === null; }
     catch { return false; }
 }
 function noDraft() {
-    dropDraft();
+    // A failed write must not destroy the last usable snapshot.
+    if (sharedClass) return;
+    el('copyNotice').textContent=t.noDraft;
     say(t.noDraft);
 }
 function commitDraft() {
-    if (stopped || !model || !flatArt) return;
+    if (sharedClass || stopped || !model || !flatArt) return;
     try {
         if (!storedModel) {
             const c = Object.assign(document.createElement('canvas'), {width:1500, height:1000});
             c.getContext('2d').drawImage(model,0,0,c.width,c.height);
             storedModel = c.toDataURL('image/png');
         }
-        sessionStorage.setItem(draftKey,JSON.stringify({art:flatArt,view:storedModel,title:model.alt}));
+        const item={art:flatArt,view:storedModel,title:model.alt,pose:modelPose};
+        // One atomic write. If the whole stack exceeds the tab quota, retain
+        // the newest undo steps before falling back to an ordinary PNG.
+        let candidate=oilCopy, limited=false;
+        while(candidate) {
+            try {
+                sessionStorage.setItem(draftKey,JSON.stringify({...item,oil:candidate}));
+                el('copyNotice').textContent=limited ? t.limited : '';
+                return;
+            } catch (e) {
+                if (e.name !== 'QuotaExceededError') throw e;
+                limited=true;
+                if (candidate.at>1) candidate={...candidate, at:candidate.at-1, frames:candidate.frames.slice(1)};
+                else if (candidate.redo.length) {
+                    candidate={...candidate,redo:candidate.redo.slice(1),frames:candidate.frames.slice(0,-1)};
+                } else break;
+            }
+        }
+        sessionStorage.setItem(draftKey,JSON.stringify(item));
+        el('copyNotice').textContent=engine==='paint' ? t.flatOnly : '';
     } catch { noDraft(); }
 }
 function saveFlat() {
@@ -505,22 +553,24 @@ function saveFlat() {
     if (engine !== 'simple' || !simple || stopped) return;
     ++generation;
     try {
-        flatArt = simple.proof();
+        oilCopy=null; flatArt = simple.proof();
         if (!flatArt) dropDraft(); else commitDraft();
     } catch { noDraft(); }
 }
 function inkChanged() {
+    if (sharedClass) return;
     clearTimeout(pendingInk);
     pendingInk = setTimeout(saveFlat,180);
 }
-function saveOil(blob) {
+function saveOil(blob,oil) {
+    if (sharedClass) return;
     const ticket = ++generation;
     if (stopped) return;
-    if (!blob) { flatArt = ''; dropDraft(); return; }
+    if (!blob) { flatArt = ''; oilCopy=null; dropDraft(); return; }
     const reader = new FileReader();
     reader.onload = () => {
         if (ticket !== generation || stopped) return;
-        flatArt = reader.result;
+        flatArt = reader.result; oilCopy=oil || null;
         commitDraft();
     };
     reader.onerror = () => { if (ticket === generation) noDraft(); };
@@ -540,11 +590,15 @@ function proofImage(url) {
     return img.decode().then(()=>img);
 }
 function offerDraft() {
+    if (sharedClass) return;
     const dialog = el('recoverDraft');
     if (dialog.open || engine !== 'idle') return;
     let item;
     try { item = JSON.parse(sessionStorage.getItem(draftKey)); } catch { return; }
     if (!item) return;
+    const useOil=!!(item.oil && !lite.checked);
+    el('draftHelp').textContent=useOil ? t.editHelp : t.draftHelp;
+    el('resumeDraft').textContent=useOil ? t.editResume : t.resumeDraft;
     const skip = () => {
         if (!dropDraft()) { el('draftHelp').textContent=t.eraseFail; return; }
         item=null; dialog.close(); el('take').focus();
@@ -557,15 +611,29 @@ function offerDraft() {
         try {
             const [view, art] = await Promise.all([proofImage(item.view),proofImage(item.art)]);
             model = view; model.alt = String(item.title || 'Pleamar').slice(0,80);
-            storedModel = item.view; flatArt = item.art; item=null;
-            engine = 'simple'; label();
+            storedModel = item.view; flatArt = item.art;
+            modelPose=item.pose || null;
+            if (modelPose) game.contentWindow.postMessage({clase:'situar',pose:modelPose},'*');
             el('prefer').hidden = el('langs').hidden = true;
-            dialog.close();
-            where('simple');
-            simple.recover(art);
-            say(t.resumed);
+            if (useOil) {
+                restoring=item.oil;
+                nativeReady=false;
+                const candidate=await autoEngine();
+                restoring=null;
+                if (candidate==='paint' && nativeReady) {
+                    const asBlob=data=>new Blob([Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/png'});
+                    source=asBlob(storedModel); checkpoint=asBlob(flatArt);
+                    engine='paint'; oilCopy=item.oil; item=null;
+                    reference(); dialog.close(); where('paint'); say(t.editOk); return;
+                }
+                paint.removeAttribute('srcdoc');
+            }
+            item=null; engine = 'simple'; label();
+            dialog.close(); where('simple'); simple.recover(art);
+            say(useOil ? t.flatOnly : t.resumed);
         } catch {
-            dropDraft(); dialog.close(); say(t.noDraft);
+            // Don't delete a previously saved draft because decoding failed.
+            restoring=null; el('draftHelp').textContent=t.noDraft;
         } finally {
             el('discardDraft').disabled = el('resumeDraft').disabled = false;
             lock(false);
@@ -677,7 +745,7 @@ function autoEngine() {
         const timeout = setTimeout(() => loading?.('simple'),16000);
         loading = result => { clearTimeout(timeout); loading = null; resolve(result); };
         say(t.loading);
-        paint.srcdoc = decode('srcTaller').replaceAll('__LANG__', lang);
+        paint.srcdoc = framePage('srcTaller');
     });
 }
 async function choose() {
@@ -687,7 +755,7 @@ async function choose() {
     next.alt = d.titulo;
     if (model?.src.startsWith('blob:')) URL.revokeObjectURL(model.src);
     source = d.imagen;
-    model = next; storedModel = '';
+    model = next; storedModel = ''; modelPose = d.pose || null;
     if (flatArt) commitDraft();
     el('prefer').hidden = el('langs').hidden = true;
     const previous = engine;
@@ -731,6 +799,10 @@ async function lost() {
 window.addEventListener('message', e => {
     const d = e.data;
     if (!d || typeof d !== 'object') return;
+    if (d.clase === 'medidas') {
+        for (const f of [game, paint]) if (f.contentWindow === e.source) fitFrame(f,d);
+        return;
+    }
     if (e.source === game.contentWindow) {
         if (d.clase === 'lista') {
             clearTimeout(loadingTimer);
@@ -741,7 +813,12 @@ window.addEventListener('message', e => {
             return;
         }
     } else if (e.source === paint.contentWindow) {
-        if (d.clase === 'taller') { loading?.('paint'); return; }
+        if (d.clase==='pedirSesion') {
+            paint.contentWindow.postMessage({clase:'sesion',oleo:sharedClass ? null : restoring},'*');
+            return;
+        }
+        if (d.clase==='falloCopia') { noDraft(); return; }
+        if (d.clase === 'taller') { nativeReady=!!d.recovered; loading?.('paint'); return; }
         if (d.clase === 'simple') { loading?.('simple'); return; }
         if (d.clase === 'perdido') {
             if (loading) loading('simple');
@@ -749,7 +826,7 @@ window.addEventListener('message', e => {
             return;
         }
         if (d.clase === 'respaldo') {
-            if (engine === 'paint' && (d.imagen === null || isPNG(d.imagen))) { checkpoint = d.imagen; saveOil(checkpoint); }
+            if (engine === 'paint' && (d.imagen === null || isPNG(d.imagen))) { checkpoint = d.imagen; saveOil(checkpoint,d.oleo); }
             return;
         }
     } else return;
@@ -795,7 +872,9 @@ function release() {
 async function compare() {
     const art = mode === 'simple' ? await simple.export() : (await call(paint,'exportar','cuadro')).imagen;
     if (!isPNG(art)) throw Error(t.ePaint);
-    if (mode === 'paint') saveOil(art); else flushInk();
+    // Full PNGs belong to the download. The studio separately supplies a
+    // 1500px checkpoint. Storing the print here can exceed the tab quota.
+    if (mode === 'simple') flushInk();
     const right = await imageOf(art);
     el('art').href = right.src;
     try {
@@ -826,11 +905,25 @@ bind('back',async () => {
     else simple.finish();
     where('play');
 });
-el('help').onclick = () => { el('guide').showModal(); el('titulo').focus(); };
+el('help').onclick = () => { el('guide').showModal(); el('guide').scrollTop=0; el('titulo').focus({preventScroll:true}); };
 el('dismiss').onclick = () => el('guide').close();
 el('return').onclick = () => el('out').close();
 el('out').onclose = () => { release(); el('pair').focus({preventScroll:true}); };
-game.srcdoc = decode('srcGame').replaceAll('__LANG__', lang);
+function framePage(id) {
+    // Report before drawing. Keep both frames isolated, including offline.
+    const measure = `<script>
+    (function(){
+      function sendSize() {
+        parent.postMessage({clase:'medidas',width:innerWidth,height:innerHeight},'*');
+      }
+      sendSize();
+      addEventListener('resize', sendSize);
+      addEventListener('pageshow', sendSize);
+    }());
+    <\/script>`;
+    return decode(id).replaceAll('__LANG__', lang).replace('__SHARED_NOTE__',JSON.stringify(sharedClass ? t.sharedKeep : '')).replace('</head>',measure+'</head>');
+}
+game.srcdoc = framePage('srcGame');
 
 </script>
 </body>

@@ -3,16 +3,42 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d1d7d3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pleamar · Federico Rodríguez Páez">
+<meta property="og:description" content="Girá la escultura. Dejá un hueco para otra persona.">
+<meta property="og:url" content="https://fedehostel7-sudo.github.io/pleamar/">
+<meta property="og:image" content="https://fedehostel7-sudo.github.io/pleamar/docs/pleamar-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un anillo de cobre y metal azul cortado frente al mar.">
+<!--
+MIT License
+
+Copyright (c) 2026 Federico Rodríguez Páez (https://federicorodriguezpaez.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta name="twitter:card" content="summary_large_image">
 <title>Pleamar · Federico Rodríguez Páez</title>
 <meta name="description" content="Tres esculturas cortadas frente al mar. Giralas hasta que los cortes se unan. / Three cut sculptures by the sea. Turn them until the cuts meet.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23132d35'/%3E%3Cpath d='M16 6a10 10 0 0 1 9 14' fill='none' stroke='%23e17c48' stroke-width='5'/%3E%3Cpath d='M22 24A10 10 0 1 1 12 7' fill='none' stroke='%23d1d7d3' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://fedehostel7-sudo.github.io/pleamar/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Pleamar · Federico Rodríguez Páez">
-<meta property="og:description" content="Tres esculturas cortadas frente al mar. Giralas hasta que los cortes se unan.">
-<meta property="og:url" content="https://fedehostel7-sudo.github.io/pleamar/">
-<meta property="og:image" content="https://fedehostel7-sudo.github.io/pleamar/docs/pleamar.jpg">
-<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#132d35;--bone:#fffaf0;--g:clamp(20px,4vw,80px);--b:max(18px,env(safe-area-inset-bottom));color:var(--ink);font:16px/1.35 system-ui,-apple-system,sans-serif}
@@ -213,11 +239,30 @@ canvas{touch-action:pinch-zoom}
 }
 #about a{color:inherit;display:inline-block;padding:11px 0}
 #about .credit{padding-top:.75em;border-top:1px solid #17394580;font-size:.95rem;line-height:1.4}
+#give{font:600 .89rem system-ui;padding-inline:9px;border:1px solid #102f3b8a;border-radius:24px;pointer-events:auto;order:-1;visibility:hidden;opacity:0;transition:opacity .5s}
+#give.on{visibility:visible;opacity:1}
+#give.lit{background:var(--ink);color:var(--bone)}
+@media(prefers-reduced-motion:reduce){#give{transition:none}}
+#give:hover,#give:focus-visible{background:var(--ink);color:var(--bone)}
+#relay{width:min(92vw,520px);padding:clamp(15px,3vw,28px);max-height:92dvh;overflow:auto;color:var(--ink);background:#fffaf0}
+#relay h3{font:400 clamp(25px,6vw,36px)/1.1 Georgia,serif;margin:0 0 16px}
+#relay p{margin:12px 0;line-height:1.42}
+#relay img{display:block;width:100%;height:auto;aspect-ratio:3/2}
+#relay div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#relay button{padding:6px 9px;text-decoration:underline;text-underline-offset:4px}
+#relay #passView,#relay #passView[hidden]+#copyView{color:var(--bone);background:var(--ink);border-radius:3px;text-decoration:none;padding-inline:16px}
+#relay input{width:100%;font:16px system-ui;padding:9px}
+#relayStatus:empty{display:none}
+@media(max-height:500px){#relay{padding:14px 20px}#relay h3{font-size:22px;margin-bottom:8px}#relay img{width:auto;max-width:100%;height:38vh}}
+#top .tools{flex-wrap:wrap}
+@media(max-width:560px){#top:has(#give) >div:first-child{flex-basis:100%}#top:has(#give){row-gap:15px}#top .tools:has(#give){width:100%}#give{font-size:.83rem;order:9}}
+@media(max-width:360px){#give{font-size:12px;padding:0 5px}#top:has(#give) .tools{gap:2px}}
+@media(max-height:460px) and (min-width:550px){#top:has(#give)>div:first-child{flex-basis:100px}#top .tools:has(#give){width:auto;gap:4px}#give{font-size:.8rem}}
 </style></head>
 <body><noscript>Para jugar, activá JavaScript. / Please enable JavaScript to play. / Ative o JavaScript para jogar.</noscript>
 <canvas tabindex="0" role="application" aria-describedby="prompt keys stage" id="scene"></canvas>
 <header id="top"><div><h1>Pleamar</h1><p id="by">Federico Rodríguez Páez · La Barra, UY</p></div>
-<div class="tools"><a id="studioLink" href="estampa.html">Estampa</a><a id="aula" href="aula/index.html">Aula<span> · 30 min</span></a><button id="lang">ES</button><button class="help" id="info">i</button></div></header>
+<div class="tools"><a id="studioLink" href="estampa.html">Estampa</a><a id="aula" href="aula/index.html">Aula<span> · 30 min</span></a><button id="give" hidden aria-haspopup="dialog">Pasá el hueco</button><button id="lang">ES</button><button class="help" id="info">i</button></div></header>
 <div id="dock"><div class="corner"><p id="prompt" aria-live="polite"></p>
 <div id="nudges" role="group" hidden><button id="left">◀</button><button id="right">▶</button><button id="up">▲</button><button id="down">▼</button></div></div>
 <footer>
@@ -226,6 +271,11 @@ canvas{touch-action:pinch-zoom}
 <div class="acts"><button id="reset">↺</button><button class="pill" id="poster" hidden></button><button class="pill" id="hint"></button><button class="pill" id="go" hidden></button></div>
 </footer></div><span id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></span><span id="turnFeedback" class="sr" role="status" aria-live="polite" aria-atomic="true"></span>
 <span class="sr" id="keys"></span><div id="recovery"><p id="fail" role="alert" hidden></p><button id="retry" hidden></button></div>
+<dialog id="relay" aria-labelledby="relayTitle">
+<h3 id="relayTitle" tabindex="-1"></h3><img id="anglePreview" alt="">
+<p id="relayText"></p><div><button id="passView"></button><button id="copyView"></button><button id="returnView"></button></div>
+<p role="status" id="relayStatus"></p><input id="manualView" hidden readonly autocomplete="off">
+</dialog>
 <dialog id="about" aria-labelledby="abouttitle"><h3 id="abouttitle" tabindex="-1" autofocus></h3><p id="a1"></p><p id="a2"></p><p id="a3"></p><p id="more"><a id="toPrint" href="estampa.html"></a> · <a id="toClass" href="aula/index.html"></a> · <a id="toTaller" href="taller.html">Taller</a></p><p class="credit">Federico Rodríguez Páez · La Barra, Uruguay · <a href="https://github.com/fedehostel7-sudo/pleamar">GitHub</a></p><button class="pill ok" id="close"></button></dialog>
 <dialog id="folio" aria-labelledby="printtitle"><h3 id="printtitle" tabindex="-1" autofocus></h3><p id="tip"></p><img id="print" alt=""><div><a download="Pleamar-Federico-Rodriguez-Paez.png" id="keep" class="pill ok"></a><button class="pill" id="leave"></button><a id="crear" class="pill" href="aula/index.html" target="_blank" rel="noopener" style="color:#14353a;border-color:#14353a;text-decoration:none;display:inline-flex;align-items:center;min-height:44px">Pintar mi propio ángulo</a></div></dialog>
 <script>
@@ -342,7 +392,7 @@ function fitScale(facets,base){
  return base/ratio
 }
 
-const $=id=>document.getElementById(id),canvas=$('scene'),c=canvas.getContext('2d'),bg=document.createElement('canvas'),sky=bg.getContext('2d');
+const $=id=>document.getElementById(id),canvas=$('scene');let c=canvas.getContext('2d'),bg=document.createElement('canvas'),sky=bg.getContext('2d');
 let lang=new URLSearchParams(location.search).get('lang')||navigator.language.slice(0,2);
 if(!Object.hasOwn(I,lang)) lang='es';
 let W,H,X,Y,S,R,level=0,faces,ax,ay,win=false,guide=false,drag=null,frame=0,sceneDirty=true;
@@ -473,7 +523,7 @@ function endTurn(previous){
  $('turnFeedback').textContent=message+'. '+I[lang][1]+' '+score(ax,ay)+'%.'
 }
 function resetFeedback(){heldTurn=null;clearTurn()}
-function blocked(){return busy||$('about').open===true||$('folio').open===true}
+function blocked(){return busy||$('relay')?.open===true||$('about').open===true||$('folio').open===true}
 function resize(){
  const width=canvas.clientWidth||1,height=canvas.clientHeight||1;
  const origin=canvas.getBoundingClientRect?.().top||0;
@@ -496,13 +546,24 @@ function resize(){
  }
  ({X,Y,S}=box);sceneDirty=true;request()
 }
+// A received sculpture starts a fresh cycle at that piece. A print
+// becomes available only after three distinct joins, in any starting order.
+const joined=new Set();
+function allJoined(){return win && joined.size===3}
 function ui(){
- const w=I[lang],extra=tools[lang],p=score(ax,ay),stage=w[0]+' '+(level+1)+' / 3';
+ const w=I[lang],extra=tools[lang],p=score(ax,ay),stage=w[0]+' '+(joined.size+(win?0:1))+' / 3';
  document.documentElement.lang=lang;
- $('poster').hidden=!(win&&level===2);$('nudges').hidden=!guide||win;
- const items={lang:lang.toUpperCase(),stage,name:w[14+level],label:w[1],pct:p+'%',hint:w[3],go:w[level===2?5:4],poster:folioCopy[lang][0],prompt:win?w[level===2?7:6]:guide?direction(ax,ay,lang):w[p>=87?19:2],abouttitle:w[9],a1:w[10],a2:w[11],a3:w[12],close:w[13],keys:extra[4]};
+ $('poster').hidden=!(allJoined());$('nudges').hidden=!guide||win;
+ const items={lang:lang.toUpperCase(),stage,name:w[14+level],label:w[1],pct:p+'%',hint:w[3],go:w[allJoined()?5:4],poster:folioCopy[lang][0],prompt:win?w[allJoined()?7:6]:guide?direction(ax,ay,lang):received?relayWords[lang][8]:w[p>=87?19:2],abouttitle:w[9],a1:w[10],a2:w[11],a3:w[12],close:w[13],keys:extra[4]};
+ if ($('give')) {
+  $('give').hidden=location.protocol==='file:';
+  $('give').textContent=relayWords[lang][0];
+  // The first look belongs to the sculpture. Passing it on comes after a turn.
+  $('give').classList.toggle('on',turned);$('give').classList.toggle('lit',win);
+ }
  const rooms={es:['Mesa de grabado','Aula'],en:['Print studio','Classroom'],pt:['Mesa de gravura','Aula']}[lang];
- $('studioLink').href='estampa.html?lang='+lang;$('studioLink').textContent={es:'Estampa',en:'Print',pt:'Gravura'}[lang];$('studioLink').setAttribute('aria-label',rooms[0]);items.toPrint=rooms[0];items.toClass=rooms[1];$('toPrint').href='estampa.html?lang='+lang;$('toClass').href='aula/index.html?lang='+lang;$('toTaller').href='taller.html?lang='+lang;$('aula').href=$('toClass').href;$('aula').firstChild.nodeValue=lang==='en'?'Class':'Aula';$('aula').setAttribute('aria-label',{es:'Aula: una clase de 30 minutos',en:'Class: 30 minutes, for the classroom',pt:'Aula: uma aula de 30 minutos'}[lang]);
+ const tablet=new URLSearchParams(location.search).get('shared')==='1'?'&shared=1':'';
+ $('studioLink').href='estampa.html?lang='+lang+tablet;$('studioLink').textContent={es:'Estampa',en:'Print',pt:'Gravura'}[lang];$('studioLink').setAttribute('aria-label',rooms[0]);items.toPrint=rooms[0];items.toClass=rooms[1];$('toPrint').href='estampa.html?lang='+lang+tablet;$('toClass').href='aula/index.html?lang='+lang+tablet;$('toTaller').href='taller.html?lang='+lang+tablet;$('aula').href=$('toClass').href;$('crear').href=$('toClass').href;$('aula').firstChild.nodeValue=lang==='en'?'Class':'Aula';$('aula').setAttribute('aria-label',{es:'Aula: una clase de 30 minutos',en:'Class: 30 minutes, for the classroom',pt:'Aula: uma aula de 30 minutos'}[lang]);
  for(const [id,txt] of Object.entries(items))if($(id).textContent!==txt)$(id).textContent=txt;
  const labels={lang:extra[0],nudges:extra[1],scene:w[17]+' · '+w[14+level],reset:w[8],info:w[9],meter:w[1]};
  for(const [id,[dx,dy]] of Object.entries(steps))labels[id]=direction(-dx,-dy,lang);
@@ -513,17 +574,32 @@ function ui(){
  $('hint').hidden=win;$('go').hidden=!win;$('bar').style.width=p+'%';
  request()
 }
+// A link stores only the work number and two angles in ten-thousandths of a radian.
+const relayWords={
+ es:['Pasá el hueco','¿Lo cerrás desde acá?','La otra persona empieza en este ángulo. Girá la pieza si querés dejarle otro hueco.','Compartir','Copiar enlace','Volver','Enlace copiado.','Mantené apretado para copiar.','Te dejaron este hueco. Girá hasta cerrarlo.'],
+ en:['Pass the gap','Can you close this gap?','They start at this angle. Turn the sculpture to leave them a different gap.','Share','Copy link','Back','Link copied.','Press and hold to copy.','Someone left you this gap. Turn the sculpture to close it.'],
+ pt:['Passe o vão','Você fecha daqui?','A outra pessoa começa neste ângulo. Gire a peça para deixar outro vão.','Compartilhar','Copiar link','Voltar','Link copiado.','Toque e segure para copiar.','Deixaram este vão para você. Gire a peça até fechar.']
+};
+let lastGap, received=false, turned=false, viewTicket=0;
+function receivedAngle(){
+ const match=/^#vista=([123]),(-?\d{1,5}),(-?\d{1,5})$/.exec(location.hash);
+ if(!match)return;
+ const a=Number(match[2])/10000,b=Number(match[3])/10000;
+ if(Math.abs(a)>1.45||Math.abs(b)>1||score(a,b)===100)return;
+ return [Number(match[1])-1,a,b]
+}
 function start(k){
  if(blocked())return;
- resetFeedback();level=k;[ax,ay]=starts[k];faces=mesh(k);guide=win=false;drag=null;ui();
+ joined.delete(k);resetFeedback();received=false;level=k;[ax,ay]=starts[k];lastGap=[ax,ay];faces=mesh(k);guide=win=false;drag=null;ui();
 
 }
 function move(a,b){
  if(blocked()||win||!Number.isFinite(a)||!Number.isFinite(b))return;
- ax=cap(a,-1.45,1.45);ay=cap(b,-1,1);
- if(score(ax,ay)===100){resetFeedback();win=true;ax=ay=0;drag=null}
+ received=false;turned=true;ax=cap(a,-1.45,1.45);ay=cap(b,-1,1);
+ if(score(ax,ay)<92)lastGap=[ax,ay];
+ if(score(ax,ay)===100){resetFeedback();joined.add(level);win=true;ax=ay=0;drag=null}
  ui();
- if(win&&document.activeElement!==canvas)$(level===2?'poster':'go').focus({preventScroll:true})
+ if(win&&document.activeElement!==canvas)$(allJoined()?'poster':'go').focus({preventScroll:true})
 }
 function focusScene(){canvas.focus({preventScroll:true})}
 // The chosen language stays in the address: a reload or a copied link opens in it.
@@ -541,7 +617,9 @@ $('hint').onclick=()=>{
 };
 $('go').onclick=()=>{
  if(blocked()||!win)return;
- start((level+1)%3);focusScene()
+ if(allJoined()){joined.clear();start(0)}
+ else start((level+1)%3);
+ focusScene()
 };
 for(const [id,[dx,dy]] of Object.entries(steps)){
  $(id).onclick=()=>{if(guide&&!win&&!blocked()&&!drag)move(ax+dx*.05,ay+dy*.05)}
@@ -576,7 +654,7 @@ window.onkeydown=e=>{
  }
  if(e.key.toLowerCase()==='r'&&!e.repeat)start(level);
  if(win&&e.key==='Enter'&&!e.repeat){
-  e.preventDefault();$(level===2?'poster':'go').click()
+  e.preventDefault();$(allJoined()?'poster':'go').click()
  }
 };
 
@@ -632,7 +710,7 @@ $('folio').addEventListener('close',()=>{
 });
 $('leave').onclick=()=>$('folio').close();
 $('poster').onclick=()=>{
- if(blocked()||!win||level!==2)return;
+ if(blocked()||!allJoined())return;
  const forms={
   es:'Tres cintas de cobre y metal azulado frente al mar. De izquierda a derecha, un círculo, un ocho horizontal y una curva de tres lóbulos.',
   en:'Three ribbons of copper and blue metal by the sea. From left to right, a circle, a figure eight on its side and a three-lobed curve.',
@@ -656,7 +734,7 @@ $('poster').onclick=()=>{
    if(!blob||blob.size===0||blob.type&&blob.type!=='image/png')return error();
    try{
     folioURL=URL.createObjectURL(blob);$('print').src=folioURL;$('print').alt=alt;
-    $('crear').textContent={es:'Pintar mi propio ángulo',en:'Paint my own view',pt:'Pintar meu próprio ângulo'}[lang];$('crear').href='aula/index.html?lang='+lang;$('printtitle').textContent=t[1];$('keep').textContent=t[2];$('keep').href=folioURL;
+    $('crear').textContent={es:'Pintar mi propio ángulo',en:'Paint my own view',pt:'Pintar meu próprio ângulo'}[lang];$('printtitle').textContent=t[1];$('keep').textContent=t[2];$('keep').href=folioURL;
     $('leave').textContent=t[3];$('tip').textContent='3000 × 1500 px · '+t[4];
     const im=$('print');
     if(typeof im.decode==='function')await im.decode();
@@ -667,12 +745,98 @@ $('poster').onclick=()=>{
   },'image/png')
  }catch{if(timer)clearTimeout(timer);error()}
 };
+function openAngle(){
+ const incoming=receivedAngle();
+ if(blocked())return;
+ if(!incoming){
+  if(location.hash.startsWith('#vista=')){joined.clear();start(0)}
+  return
+ }
+ joined.clear();start(incoming[0]);[ax,ay]=incoming.slice(1);lastGap=[ax,ay];received=true;ui()
+}
+// Remember a turn only in its own navigation entry. There is no score,
+// identifier or completion code in a shared URL. A new link starts its own run.
+function rememberRun(){
+ if(window!==window.top || new URLSearchParams(location.search).get('shared')==='1')return;
+ const invalid=()=>location.hash.startsWith('#vista=')&&!receivedAngle();
+ const store=()=>{
+  // A hash change can precede pagehide in WebKit. Never attach a previous
+  // piece to a malformed or already solved invitation.
+  if(invalid())return;
+  const record={key:location.hash,k:level,x:ax,y:ay,ready:Array.from(joined),guide,received,lastGap};
+  try{history.replaceState({...history.state,pleamar:record},'')}catch{ /* optional on local files */ }
+ };
+ const restore=()=>{
+  if(invalid())return;
+  const v=history.state?.pleamar;
+  const isLevel=n=>Number.isInteger(n)&&n>=0&&n<=2;
+  const valid=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=1.45&&Math.abs(y)<=1;
+  if(!v||v.key!==location.hash||!isLevel(v.k)||!valid(v.x,v.y)||!Array.isArray(v.ready)||
+     v.ready.length>3||!v.ready.every(isLevel)||v.ready.includes(v.k)!==(score(v.x,v.y)===100)||
+     !Array.isArray(v.lastGap)||!valid(v.lastGap[0],v.lastGap[1]))return;
+  joined.clear();start(v.k);v.ready.forEach(k=>joined.add(k));
+  ax=v.x;ay=v.y;win=joined.has(level);guide=!win&&v.guide===true;received=v.received===true;
+  turned=!received&&(joined.size>0||ax!==starts[level][0]||ay!==starts[level][1]);
+  lastGap=v.lastGap.slice(0,2);sceneDirty=true;ui()
+ };
+ restore();
+ for(const event of ['pointerup','pointercancel','keyup','click','pagehide'])window.addEventListener(event,store);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
+ window.addEventListener('hashchange',()=>{openAngle();restore()})
+}
+function angleImage(a,b){
+ const state=[c,bg,sky,W,H,X,Y,S,R,frame,sceneDirty,guide,stamp,ax,ay,win];
+ const out=document.createElement('canvas');
+ try{
+  bg=document.createElement('canvas');W=out.width=bg.width=1050;H=out.height=bg.height=700;
+  c=out.getContext('2d');sky=bg.getContext('2d');X=525;Y=321;S=155;R=1;
+  ax=a;ay=b;guide=win=false;sceneDirty=true;stamp=null;renderScene();
+  return out.toDataURL('image/jpeg',.92)
+ }finally{[c,bg,sky,W,H,X,Y,S,R,frame,sceneDirty,guide,stamp,ax,ay,win]=state}
+}
+function setupRelay(){
+ const dialog=$('relay'),manual=$('manualView');
+ $('returnView').onclick=()=>dialog.close();
+ dialog.onclose=()=>{++viewTicket;manual.value='';$('anglePreview').removeAttribute('src');$('give').focus({preventScroll:true})};
+ $('give').onclick=()=>{
+  if(blocked()||drag)return;
+  const t=relayWords[lang],ticket=++viewTicket, title=I[lang][14+level];
+  let [a,b]=[ax,ay].map(v=>Math.round(v*10000));
+  if(win||score(a/10000,b/10000)===100)[a,b]=lastGap.map(v=>Math.round(v*10000));
+  const address=new URL(location.pathname,location.origin);
+  address.searchParams.set('lang',lang);address.hash='vista='+[level+1,a,b].join(',');
+  const link=address.href;
+  $('relayTitle').textContent=t[1];$('relayText').textContent=t[2];
+  $('passView').textContent=t[3];$('copyView').textContent=t[4];$('returnView').textContent=t[5];
+  $('passView').hidden=typeof navigator.share!=='function';
+  $('relayStatus').textContent='';manual.hidden=true;manual.setAttribute('aria-label',t[4]);
+  const img=$('anglePreview');img.alt=title+' · '+score(a/10000,b/10000)+'%';img.hidden=false;
+  try{img.src=angleImage(a/10000,b/10000)}catch{img.hidden=true}
+  const copy=async()=>{
+   if(ticket!==viewTicket)return;
+   try{await navigator.clipboard.writeText(link);if(ticket===viewTicket)$('relayStatus').textContent=t[6]}
+   catch{if(ticket!==viewTicket)return;manual.value=link;manual.hidden=false;manual.focus();manual.select();$('relayStatus').textContent=t[7]}
+  };
+  $('copyView').onclick=copy;
+  $('passView').onclick=async()=>{
+   try{await navigator.share({title:'Pleamar · '+title,text:t[1],url:link})}
+   catch(e){if(e.name!=='AbortError')await copy()}
+  };
+  dialog.showModal();$('relayTitle').focus()
+ }
+}
 if(!c||!sky){
  $('fail').hidden=false;$('fail').textContent=tools[lang][3];$('dock').hidden=true;$('top').inert=true
 }else{
  window.addEventListener('resize',resize);
  for(const event of ['blur','pagehide'])window.addEventListener(event,()=>{drag=null;finishKeys()});
  start(0);resize();
+ if ($('give')) {
+  setupRelay();
+  openAngle();
+  if(new URLSearchParams(location.search).get('shared')==='1')window.addEventListener('hashchange',openAngle);
+  else rememberRun()
+ }
  if(typeof ResizeObserver==='function'){
   const observer=new ResizeObserver(resize);
   for(const id of ['top','dock','scene'])observer.observe($(id))
